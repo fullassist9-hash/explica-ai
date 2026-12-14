@@ -118,13 +118,15 @@ EA.weakConcepts = (pack, S) => {
   Object.keys(S.wrong).forEach(id => { const q = pack.questions.find(x => x.id === id); if (q && q.c) c[q.c] = (c[q.c] || 0) + 1; });
   return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k]) => k);
 };
-EA.record = (q, ok, choice) => {
+EA.record = (q, ok, choice, how) => {
   const S = EA.state(); if (!S) return;
   if (ok) { S.correct[q.id] = 1; delete S.wrong[q.id]; } else { S.wrong[q.id] = Date.now(); delete S.correct[q.id]; }
   // tipo de erro (opcional): a alternativa escolhida pode estar mapeada para um erro pedagógico do caderno (q.e)
   const et = !ok && q.e && choice != null ? q.e[choice] : null;
   if (et) { S.errtypes = S.errtypes || {}; S.errtypes[et] = (S.errtypes[et] || 0) + 1; }
-  S.quiz_history.push({ q: q.id, ok, t: Date.now(), ...(et ? { e: et } : {}) }); if (S.quiz_history.length > 300) S.quiz_history.shift();
+  if (how && ok && (how.hinted || how.retry)) { S.helped = S.helped || {}; S.helped[q.id] = how.hinted ? 'pista' : 'reteste'; }
+  else if (how && ok && S.helped) delete S.helped[q.id];
+  S.quiz_history.push({ q: q.id, ok, t: Date.now(), ...(et ? { e: et } : {}), ...(how && how.hinted ? { h: 1 } : {}) }); if (S.quiz_history.length > 300) S.quiz_history.shift();
   EA.save(); EA.onProgress && EA.onProgress();
 };
 EA.act = (id, msg) => { const S = EA.state(); if (!S || S.acts[id]) return; S.acts[id] = 1; EA.save(); EA.onProgress && EA.onProgress(); if (msg) toast(msg); };
@@ -182,11 +184,17 @@ const fnv = EA.audioKey = (s) => { let h = 0x811c9dc5; for (const ch of s) { h ^
 EA.audioPack = null; let player = null;
 EA.loadAudio = (base) => fetch(base + 'manifest.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(m => { if (m && m.files) EA.audioPack = { base, ...m }; return EA.audioPack; }).catch(() => null);
 const stopAll = EA.stopSpeech = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (player) { player.pause(); player = null; } };
-EA.say = (text, btn) => {
+EA.say = (text, btn, lang) => {
   if (!EA.settings.sound || !text) return;
   stopAll();
   if (speakingBtn) speakingBtn.classList.remove('speaking');
   if (btn) { speakingBtn = btn; btn.classList.add('speaking'); }
+  if (lang && /^en/i.test(lang)) { // inglês: voz inglesa do aparelho; sem voz inglesa, o navegador escolhe pela língua
+    if (!('speechSynthesis' in window)) { btn && btn.classList.remove('speaking'); return; }
+    const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a) + (/en[-_]US/i.test(b.lang) ? 1 : 0) - (/en[-_]US/i.test(a.lang) ? 1 : 0));
+    const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()); u.lang = vs[0] ? vs[0].lang : 'en-US'; if (vs[0]) u.voice = vs[0];
+    u.rate = Math.min(EA.settings.voiceRate || 0.9, 0.95); u.onend = u.onerror = () => btn && btn.classList.remove('speaking'); speechSynthesis.speak(u); return;
+  }
   const key = fnv(speakMath(text)), ap = EA.audioPack;
   if (ap && ap.files[key] && EA.settings.recorded !== false) {
     player = new Audio(ap.base + key + '.mp3'); EA.lastAudio = player.src; player.playbackRate = EA.settings.voiceRate && EA.settings.voiceRate < 1 ? .95 : 1;
@@ -202,8 +210,8 @@ EA.say = (text, btn) => {
     if (k === parts.length - 1) u.onend = u.onerror = () => btn && btn.classList.remove('speaking');
     speechSynthesis.speak(u); });
 };
-EA.sayBtn = (text, cls = '') => `<button class="say ${cls}" data-say="${esc(text)}" aria-label="Ouvir">${EA.icon ? EA.icon('soundOn', 20) : '🔊'}</button>`;
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) { e.preventDefault(); EA.say(b.dataset.say, b); } });
+EA.sayBtn = (text, cls = '', lang = '') => `<button class="say ${cls}" data-say="${esc(text)}"${lang ? ` data-lang="${esc(lang)}" lang="${esc(lang)}"` : ''} aria-label="${lang && /^en/i.test(lang) ? 'Ouvir em inglês' : 'Ouvir'}">${EA.icon ? EA.icon('soundOn', 20) : '🔊'}</button>`;
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) { e.preventDefault(); EA.say(b.dataset.say, b, b.dataset.lang); } });
 
 /* ============ UI helpers ============ */
 let tt;
@@ -222,12 +230,15 @@ EA.Quiz = function Quiz(el, qs, opts = {}) {
     el.innerHTML = `<div class="q-card view-enter">
       <div class="q-meta"><span>${opts.label || (exam ? 'Simulado' : 'Teste rápido')}${list[i].retry ? ' · Reteste' : ''}</span><span>Pergunta ${i + 1} / ${list.length}</span></div>
       <div class="q-bar"><i style="width:${i / list.length * 100}%"></i></div>
-      <div style="display:flex;gap:10px;align-items:flex-start"><p class="q-prompt" id="qp${i}" style="flex:1">${q.p}</p>${exam ? '' : sayBtn(q.p)}</div>
+      <div style="display:flex;gap:10px;align-items:flex-start"><p class="q-prompt" id="qp${i}" style="flex:1">${q.p}</p>${exam ? '' : sayBtn(q.say || q.p, '', q.say ? (q.lang || 'en') : '')}</div>
+      ${!exam && q.h ? `<button class="btn btn-ghost sm q-hint" type="button">💡 Quero uma pista</button><p class="q-hint-t muted" hidden></p>` : ''}
       ${q.img ? `<div class="q-img"><img src="${q.img}" alt="" width="960" height="640" decoding="async"></div>` : ''}
       <div class="q-opts" role="group" aria-labelledby="qp${i}">${o2.map((o, k) => `<button class="q-opt" data-o="${esc(o)}"><span class="l">${L[k]}</span>${o}</button>`).join('')}</div>
       <div class="q-fb" aria-live="polite"></div></div>`;
     const ob = $$('.q-opt', el);
     ob.forEach((b, k) => { b.onclick = () => pick(b, q); b.onkeydown = (e) => { const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); ob[(k + d + ob.length) % ob.length].focus(); } }; });
+    const hb = $('.q-hint', el); list[i].hinted = false;
+    if (hb) hb.onclick = () => { const t = $('.q-hint-t', el); t.innerHTML = q.h; t.hidden = false; hb.disabled = true; list[i].hinted = true; fx.tap(); };
     EA.ctx.set({ question: q.p, concept: q.c || EA.ctx.get().concept });
   }
   function pick(b, q) {
@@ -245,7 +256,7 @@ EA.Quiz = function Quiz(el, qs, opts = {}) {
       mark(rightBtn, 'right', OK, 'Correta');
       if (!list[i].retry) list.splice(Math.min(i + 3, list.length), 0, { q, retry: true });
     }
-    EA.record(q, ok, b.dataset.o);
+    EA.record(q, ok, b.dataset.o, { hinted: list[i].hinted, retry: !!list[i].retry });
     const fb = $('.q-fb', el), P = EA.persona(EA.profiles.active());
     fb.innerHTML = ok
       ? `<div class="remind good"><div class="h">${OK} ${list[i].retry ? 'Agora foi! Você lembrou.' : P.ok}</div><ul><li>${q.r[0]}</li></ul>${answers.filter(a => a.ok).length % 3 === 1 ? `<p class="muted" style="margin-top:6px">💭 ${P.why}</p>` : ''}</div>`

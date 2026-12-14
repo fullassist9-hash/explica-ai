@@ -12,4 +12,5 @@ EA.SEED_PROFILES.push({
   goal: 'Prova escolar',
   language: 'pt-BR',
   preferred_explanation_modes: ['visual'],
+  interests: ['futebol'],
 });
