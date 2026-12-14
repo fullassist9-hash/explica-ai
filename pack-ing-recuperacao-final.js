@@ -17,11 +17,11 @@ const TOPICS = {
             official: ['Going to', 'Not going to', 'Are you going to...?', 'What are you going to do?', 'Yes, I (he/she) am (is) / No, I (he/she) am (is) not'] },
   sports: { name: 'Sports · convites · advérbios', sub: 'Activities, inviting, -ly', ico: '⚽', c: 'var(--learn-vegetacao)', bg: 'var(--learn-vegetacao-bg)', route: 'esportes', acts: ['act_adv'],
             official: ['Review 3: Our World (Unit 5 and 6)', 'Activities and sports', 'Inviting people for sports', 'Adverbs of manner'] },
-  city:   { name: 'City · coisas · materiais', sub: 'Places, directions, made of', ico: '🏙️', c: 'var(--learn-relevo)', bg: 'var(--learn-relevo-bg)', route: 'cidade', acts: ['act_dir'],
+  city:   { name: 'City · coisas · materiais', sub: 'Places, directions, made of', ico: '🏙️', c: 'var(--learn-relevo)', bg: 'var(--learn-relevo-bg)', route: 'cidade', acts: ['act_dir', 'act_city'],
             official: ['Places in city', 'Everyday things', 'Materials', 'Giving Directions'] },
   likes:  { name: 'Like · love · hate', sub: 'Preferências: verbo + -ing', ico: '❤️', c: 'var(--learn-zm)', bg: 'var(--learn-zm-bg)', route: 'gostos', acts: ['act_b_likes'],
             official: ['I (Like, Love, Hate, Don\'t like) + going to', 'What do you like doing?', 'I like...', 'Do you like...?', 'Yes, I do / No, I don\'t'] },
-  whose:  { name: 'This · Whose · Mine', sub: 'Demonstrativos e posse', ico: '🎒', c: 'var(--learn-st)', bg: 'var(--learn-st-bg)', route: 'posse', acts: ['act_b_whose'],
+  whose:  { name: 'This · Whose · Mine', sub: 'Demonstrativos e posse', ico: '🎒', c: 'var(--learn-st)', bg: 'var(--learn-st-bg)', route: 'posse', acts: ['act_b_whose', 'act_scene'],
             official: ['Demonstratives', 'Whose', 'Possessive Pronouns'] },
 };
 const BADGES = [
@@ -174,6 +174,112 @@ const exList = (rows) => `<ul class="en-ex">${rows.map(([e, p]) => `<li><span la
 const sec = (id, title, src, body) => `<section class="section" id="${id}"><div class="section-h"><h2>${title}</h2></div><div style="margin:-4px 0 10px">${src}</div>${body}</section>`;
 
 /* Montar a frase: toque nas palavras (botões, funciona com teclado) — sem arrastar. */
+/* palavras-chave para o "Explica de volta" (variações separadas por |) */
+const KW = {
+  'going-to': ['am|is|are', 'going to', 'verbo puro|sem ing|sem -ing|base', 'plano|planos|vai fazer|futuro'],
+  'going-neg': ['not', 'depois de am|depois do am|depois de is|depois de are|depois do verbo'],
+  'going-q': ['começo|comeco|inicio|início|antes', 'am|is|are', 'yes|no'],
+  'plan-pref': ['plano|planos', 'going to', 'like|love|hate|gosta|preferencia|preferência', 'ing'],
+  'like-ing': ['like|love|hate', 'ing', 'gosta|gostar|preferencia|preferência'],
+  'like-do': ['do', 'yes, i do|yes i do', 'no, i don\'t|don\'t|dont'],
+  'adverbs': ['como|jeito|modo', 'ly', 'well|good'],
+  'directions': ['straight|frente', 'left|esquerda', 'right|direita'],
+  'demonstratives': ['this', 'that', 'these', 'those', 'perto', 'longe'],
+  'whose': ['de quem', 'whose', 'who|quem'],
+  'possessive': ['mine|yours|hers', 'sozinho|sem nome|no fim', 'my|your|her'],
+  'places': ['library|biblioteca', 'livraria|bookstore'],
+};
+const warn = (emo, title, body) => `<div class="warn"><span class="emo" aria-hidden="true">${emo}</span><div><b>${title}</b><p>${body}</p></div></div>`;
+
+/* ---------- Cidade de tocar (lugares, "where is", direções) ---------- */
+const PLACES = [
+  { id: 'park', en: 'park', pt: 'parque', x: 20, y: 70, w: 190, c: '#BFE3C5', s: '#1F8A5B' },
+  { id: 'school', en: 'school', pt: 'escola', x: 230, y: 70, w: 180, c: '#FFE7A8', s: '#B7791F' },
+  { id: 'hospital', en: 'hospital', pt: 'hospital', x: 550, y: 70, w: 180, c: '#FAD4D4', s: '#C53030' },
+  { id: 'library', en: 'library', pt: 'biblioteca', x: 750, y: 70, w: 190, c: '#D6E4FF', s: '#2B5BD7' },
+  { id: 'post', en: 'post office', pt: 'correio', x: 20, y: 380, w: 190, c: '#E9D8FD', s: '#6B46C1' },
+  { id: 'bank', en: 'bank', pt: 'banco', x: 230, y: 380, w: 180, c: '#C6F6D5', s: '#2F855A' },
+  { id: 'super', en: 'supermarket', pt: 'supermercado', x: 550, y: 380, w: 180, c: '#FEEBC8', s: '#C05621' },
+  { id: 'cinema', en: 'cinema', pt: 'cinema', x: 750, y: 380, w: 190, c: '#E2E8F0', s: '#4A5568' },
+];
+/* Rotas conferidas no mapa: você está na estrela (embaixo, no meio), olhando para cima. */
+const ROUTES = {
+  bank: 'Go straight. The bank is on your left.',
+  super: 'Go straight. The supermarket is on your right.',
+  post: 'Go straight. Turn left on Main Street. Walk past the bank. It\'s on your left.',
+  cinema: 'Go straight. Turn right on Main Street. Walk past the supermarket. It\'s on your right.',
+  school: 'Go straight. Cross Main Street. It\'s on your left.',
+  hospital: 'Go straight. Cross Main Street. It\'s on your right.',
+  park: 'Go straight. Cross Main Street. Turn left. It\'s next to the school.',
+  library: 'Go straight. Cross Main Street. Turn right. It\'s next to the hospital.',
+};
+const ROUTES_PT = { bank: 'Siga em frente. O banco fica à sua esquerda.', super: 'Siga em frente. O supermercado fica à sua direita.', post: 'Siga em frente, vire à esquerda na Main Street e passe o banco. Fica à esquerda.', cinema: 'Siga em frente, vire à direita na Main Street e passe o supermercado. Fica à direita.', school: 'Siga em frente e atravesse a Main Street. Fica à esquerda.', hospital: 'Siga em frente e atravesse a Main Street. Fica à direita.', park: 'Atravesse a Main Street e vire à esquerda. Fica ao lado da escola.', library: 'Atravesse a Main Street e vire à direita. Fica ao lado do hospital.' };
+const citySVG = () => `<svg viewBox="0 0 960 640" role="group" aria-label="Mapa da cidade: toque nos prédios"><rect width="960" height="640" fill="#EEF2F7"/>
+  <rect x="0" y="270" width="960" height="80" fill="#9AA4B2"/><rect x="430" y="0" width="100" height="640" fill="#9AA4B2"/>
+  <g stroke="#FFFFFF" stroke-width="5" stroke-dasharray="26 22"><line x1="0" y1="310" x2="960" y2="310"/><line x1="480" y1="0" x2="480" y2="640"/></g>
+  <text x="40" y="320" font-family="Lexend,Arial" font-size="24" font-weight="700" fill="#0B101B">MAIN STREET</text>
+  ${PLACES.map(pl => `<g class="tap" data-p="${pl.id}" tabindex="0" role="button" aria-label="${pl.en}"><rect x="${pl.x}" y="${pl.y}" width="${pl.w}" height="180" rx="18" fill="${pl.c}" stroke="${pl.s}" stroke-width="4"/>
+    <text x="${pl.x + pl.w / 2}" y="${pl.y + 100}" text-anchor="middle" font-family="Lexend,Arial" font-size="${pl.en.length > 9 ? 26 : 30}" font-weight="700" fill="#0B101B">${pl.en}</text></g>`).join('')}
+  <polygon points="480,560 492,592 526,592 499,612 509,640 480,622 451,640 461,612 434,592 468,592" fill="#E53E3E" stroke="#FFFFFF" stroke-width="3"/>
+  <text x="540" y="625" font-family="Lexend,Arial" font-size="20" font-weight="700" fill="#0B101B">You are here</text>
+  <path d="M480 548 L480 470" stroke="#E53E3E" stroke-width="6" stroke-linecap="round"/><polygon points="466,476 480,448 494,476" fill="#E53E3E"/></svg>`;
+function CityGame(el) {
+  let mode = 'tap', target = null, round = [], hits = 0, tries = 0;
+  el.innerHTML = `<div class="seg" role="group" aria-label="Escolha o jogo"><button data-m="tap" class="on">Lugares</button><button data-m="find">Where is…?</button><button data-m="dir">Directions</button></div>
+    <div class="lab-stage"><p class="lab-q" aria-live="polite"></p><div class="city-host">${citySVG()}</div><div class="lab-fb" aria-live="polite"></div></div>`;
+  const q = $('.lab-q', el), fb = $('.lab-fb', el);
+  const ask = () => {
+    if (!round.length) { fx.done(); const good = hits >= 4; q.textContent = `Fim da rodada: ${hits} de 5 de primeira.`; fb.innerHTML = `<button class="btn btn-dark sm" type="button" data-again>Jogar outra rodada</button>`;
+      if (mode === 'dir' && good) EA.act('act_city', '⭐ Você seguiu as direções em inglês!'); $('[data-again]', fb).onclick = () => start(mode); return; }
+    target = round.shift(); tries = 0; const pl = PLACES.find(x => x.id === target);
+    const line = mode === 'find' ? `Where is the ${pl.en}?` : ROUTES[target];
+    q.innerHTML = `${esc(line)} ${en(line, 'sm')}`; fb.innerHTML = mode === 'dir' ? '<p class="muted">Você está na estrela, olhando para cima. Toque no lugar aonde a frase leva.</p>' : '';
+    say(line, null, 'en-US');
+  };
+  const start = (m) => { mode = m; hits = 0; $$('.seg button', el).forEach(b => b.classList.toggle('on', b.dataset.m === m));
+    if (m === 'tap') { target = null; q.textContent = 'Toque num prédio para ouvir o nome em inglês.'; fb.innerHTML = ''; return; }
+    round = shuffle(PLACES.map(x => x.id)).slice(0, 5); ask(); };
+  const tap = (id) => { const pl = PLACES.find(x => x.id === id), g = $(`[data-p="${id}"]`, el);
+    if (mode === 'tap') { fx.tap(); say(pl.en, null, 'en-US'); fb.innerHTML = `<p><b lang="en">${pl.en}</b> = ${pl.pt}${id === 'library' ? ' <b>(não é livraria!)</b>' : ''}</p>`; return; }
+    if (!target) return;
+    if (id === target) { fx.ok(); if (!tries) hits++; g.classList.add('lit'); setTimeout(() => g.classList.remove('lit'), 700);
+      fb.innerHTML = `<div class="remind good"><div class="h">✓ ${pl.en}!</div>${mode === 'dir' ? `<p>${ROUTES_PT[target]}</p>` : `<p>${pl.en} = ${pl.pt}</p>`}</div>`; target = null; setTimeout(ask, 1400); }
+    else { fx.err(); tries++; const host = $('.city-host', el); host.classList.add('shake'); setTimeout(() => host.classList.remove('shake'), 450);
+      fb.innerHTML = `<p>Esse é o <b lang="en">${pl.en}</b> (${pl.pt}). ${tries >= 2 ? `<br>Dica: ${mode === 'dir' ? ROUTES_PT[target] : 'procure ' + PLACES.find(x => x.id === target).pt}` : 'Tente de novo.'}</p>`; }
+  };
+  $$('.seg button', el).forEach(b => b.onclick = () => start(b.dataset.m));
+  $$('[data-p]', el).forEach(g => { g.addEventListener('click', () => tap(g.dataset.p)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(g.dataset.p); } }); });
+  start('tap');
+}
+
+/* ---------- Cena: this / that / these / those ---------- */
+function DemoScene(el) {
+  const T = [
+    { id: 'this', w: 'this ball', pt: 'esta bola (perto, 1)', x: 70, y: 230, e: '⚽', n: 1, s: 64 },
+    { id: 'these', w: 'these apples', pt: 'estas maçãs (perto, várias)', x: 200, y: 230, e: '🍎', n: 3, s: 52 },
+    { id: 'that', w: 'that ball', pt: 'aquela bola (longe, 1)', x: 95, y: 70, e: '⚽', n: 1, s: 28 },
+    { id: 'those', w: 'those apples', pt: 'aquelas maçãs (longe, várias)', x: 225, y: 70, e: '🍎', n: 3, s: 24 },
+  ];
+  let order = [], cur = null, miss = 0, done = 0;
+  el.innerHTML = `<div class="lab-stage"><p class="lab-q" aria-live="polite"></p>
+    <svg viewBox="0 0 360 330" role="group" aria-label="Cena: coisas perto e longe de você">
+      <rect width="360" height="150" fill="#E3EEFC"/><rect y="150" width="360" height="180" fill="#E1F4E9"/>
+      <text x="12" y="24" font-family="Lexend,Arial" font-size="15" font-weight="700" fill="#2B5BD7">LONGE (far)</text><text x="12" y="172" font-family="Lexend,Arial" font-size="15" font-weight="700" fill="#1F8A5B">PERTO (near)</text>
+      <text x="300" y="318" font-size="44" aria-hidden="true">🧒</text>
+      ${T.map(o => `<g class="tap" data-d="${o.id}" tabindex="0" role="button" aria-label="${o.n > 1 ? 'várias coisas' : 'uma coisa'} ${o.y < 150 ? 'longe' : 'perto'}"><rect class="tap-hit" x="${o.x - 50}" y="${o.y - o.s - 14}" width="${o.n > 1 ? 150 : 100}" height="${o.s + 34}"/>
+        ${Array.from({ length: o.n }, (_, k) => `<text x="${o.x - 30 + k * (o.s * .9)}" y="${o.y}" font-size="${o.s}">${o.e}</text>`).join('')}</g>`).join('')}</svg><div class="lab-fb" aria-live="polite"></div></div>`;
+  const q = $('.lab-q', el), fb = $('.lab-fb', el);
+  const next = () => { if (!order.length) order = shuffle(T.map(o => o.id)); const id = order.shift(); cur = T.find(o => o.id === id); miss = 0;
+    q.innerHTML = `Toque em: <b lang="en">${cur.w}</b> ${en(cur.w, 'sm')}`; };
+  const tap = (id) => { const o = T.find(x => x.id === id);
+    if (id === cur.id) { fx.ok(); done++; fb.innerHTML = `<div class="remind good"><div class="h">✓ ${cur.w}</div><p>${cur.pt}</p></div>`; say(cur.w, null, 'en-US');
+      if (done >= 4) EA.act('act_scene', '⭐ this · that · these · those!'); setTimeout(next, 1200); }
+    else { fx.err(); miss++; fb.innerHTML = `<p>Esse é <b lang="en">${o.w}</b> (${o.pt}). ${miss >= 2 ? `Procure: ${cur.pt}.` : 'Pense: perto ou longe? Uma ou várias?'}</p>`; }
+  };
+  $$('[data-d]', el).forEach(g => { g.addEventListener('click', () => tap(g.dataset.d)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(g.dataset.d); } }); });
+  next();
+}
+
 function Builder(el, items, actId) {
   let k = 0, wrongTries = 0;
   function draw() {
@@ -264,30 +370,28 @@ function examLine(S) {
 V.home = (el) => {
   EA.ctx.reset({ screen: 'home', title: 'Início do caderno de Inglês', concept: null });
   const m = EA.mastery(), S = ST(), errs = Object.entries(S.errtypes || {}).filter(([k]) => ERR[k]).sort((a, b) => b[1] - a[1]);
-  const next = Object.entries(TOPICS).find(([k]) => m[k] < 100) || ['plans', TOPICS.plans];
-  const helped = Object.keys(S.helped || {}).length;
   el.append(h(`<div>${STYLE}
     <section class="hero en-hero">
       <div class="flag"><span>5º ANO</span><span>INGLÊS</span></div>
       <h1>Missão<em>Camisa 10</em></h1>
       <p class="sub">Inglês · Recuperação final</p>
-      <div class="motto"><b>👂 Ouça</b><b>🧩 Monte</b><b>💡 Peça pista</b><b>🎯 Acerte</b></div>
+      <div class="motto"><b>👀 Veja</b><b>👂 Ouça</b><b>🔗 Associe</b><b>🎯 Acerte</b></div>
     </section>
     <div class="mastery"><div class="ring" style="--p:${m.all}"><div>${m.all}%</div></div>
-      <p><strong>Domínio no app</strong>Acertos e atividades enchem o círculo. Não é previsão de nota.${helped ? ` ${helped} acerto(s) foram com pista ou no reteste.` : ''}</p></div>
+      <p><strong>Domínio firme</strong>Enche de verdade quando você acerta sem pista em dias diferentes. Não é previsão de nota.</p></div>
+    ${EA.dailyCard(R)}
     <div class="callout" style="display:block;margin-top:12px"><p class="eyebrow">Sua prova</p><p id="enExam" style="margin-top:4px">${esc(examLine(S))}</p>
       <label class="en-date"><span class="muted" style="font-size:13px">Data da prova (fica só neste aparelho)</span><input type="date" id="enDate" value="${esc(S.exam_date || '')}"></label></div>
-    ${xara('Bora, camisa 10! Comece pela missão marcada. Errou? A pergunta volta para você tentar de novo.')}
     <div class="cta-grid">
-      <a class="btn btn-primary" href="${R}${next[1].route}">${EA.icon('play', 20)} Continuar: ${esc(next[1].name)}</a>
+      <a class="btn btn-primary" href="${R}missao">${EA.icon('play', 20)} Começar missão</a>
       <div class="btn-row">
-        <a class="btn btn-ghost" href="${R}revisao"><i>${EA.icon('review', 24)}</i>Revisar erros</a>
+        <a class="btn btn-ghost" href="${R}revisao"><i>${EA.icon('review', 24)}</i>Revisão rápida</a>
         <a class="btn btn-ghost" href="${R}simulado"><i>${EA.icon('target', 24)}</i>Simulado</a>
       </div>
+      <a class="btn btn-dark" href="${R}cidade?s=c0">${EA.icon('map', 20)} Explorar a cidade</a>
     </div>
     ${errs.length ? `<section class="section"><div class="section-h"><h2>Seus erros mais frequentes</h2></div>
-      <div style="display:grid;gap:8px">${errs.slice(0, 3).map(([k, n]) => `<div class="callout" style="display:block;background:var(--color-feedback-error-bg);border-color:var(--color-feedback-error-border)"><p><b>${ERR[k].n}</b> · ${n}×<br>${ERR[k].fix}</p></div>`).join('')}</div>
-      <a class="btn btn-primary" style="margin-top:10px" href="${R}revisao">${EA.icon('review', 20)} Treinar só o que errei</a></section>` : ''}
+      <div style="display:grid;gap:8px">${errs.slice(0, 3).map(([k, n]) => `<div class="callout" style="display:block;background:var(--color-feedback-error-bg);border-color:var(--color-feedback-error-border)"><p><b>${ERR[k].n}</b> · ${n}×<br>${ERR[k].fix}</p></div>`).join('')}</div></section>` : ''}
     <section class="section"><div class="section-h"><h2>Trilha</h2><span class="muted">5 missões</span></div>
       <div class="trail">${Object.entries(TOPICS).map(([k, t]) => `
         <a href="${R}${t.route}"><span class="ico" style="background:${t.bg}">${t.ico}</span>
@@ -299,13 +403,17 @@ V.home = (el) => {
   </div>`));
   $('#enDate', el).onchange = (e) => { S.exam_date = e.target.value || null; EA.save(); $('#enExam', el).textContent = examLine(S); toast('Data salva neste aparelho'); };
 };
-
+V.missao = (el) => EA.dailyScreen(el, { R, title: 'Treino de hoje, camisa 10', visual: {
+  plans: { href: R + 'planos', label: 'Montar frases com going to' }, sports: { href: R + 'esportes?s=s3', label: 'Advérbios: como ele joga?' },
+  city: { href: R + 'cidade?s=c0', label: 'Cidade: siga as direções' }, likes: { href: R + 'gostos?s=g4', label: 'Jogo: plano ou preferência?' },
+  whose: { href: R + 'posse?s=w0', label: 'Cena: this, that, these, those' } } });
 V.planos = (el) => {
   EA.ctx.reset({ screen: 'planos', title: 'Going to: planos', concept: 'going-to' });
   el.append(h(`<div>${STYLE}<p class="eyebrow">Missão 1 · 6. Let's play together!</p><h1 class="screen-title">Going to: planos</h1>
     ${sec('e1', 'Entenda', SRC_DOC, `<p class="lead">Para contar um <b>plano</b> (o que você vai fazer):</p>
       <p class="mq-big" style="font-size:20px;font-weight:700;text-align:center;margin:10px 0">sujeito + <b>am / is / are</b> + going to + verbo</p>
       <table class="en-tbl"><thead><tr><th scope="col">Sujeito</th><th scope="col">Verbo</th></tr></thead><tbody><tr><td>I</td><td>am</td></tr><tr><td>he · she · it</td><td>is</td></tr><tr><td>you · we · they</td><td>are</td></tr></tbody></table>`)}
+    ${warn('🚫', 'GOING TO + VERBO PURO', 'Depois de going to <b>não</b> vem -ing: <b lang="en">going to play</b>, e não going to playing.')}
     ${sec('e2', 'Veja os exemplos', SRC_EXTRA, exList([
       ['I am going to play football on Saturday.', 'Vou jogar futebol no sábado.'],
       ['She is not going to swim today.', 'Ela não vai nadar hoje. (negativa: not depois de is)'],
@@ -337,6 +445,7 @@ V.esportes = (el) => {
       ['Let\'s play volleyball!', 'Vamos jogar vôlei! (convite)'], ['Do you want to play football with me?', 'Você quer jogar futebol comigo?'],
       ['Sure! Good idea!', 'Claro! Boa ideia! (aceitar)'], ['Sorry, I can\'t. I\'m busy.', 'Desculpe, não posso. Estou ocupado. (recusar)'],
     ]))}
+    ${warn('⚠️', 'GOOD VIRA WELL', 'Não existe goodly. <b lang="en">He plays well.</b> = Ele joga bem.')}
     ${sec('s3', 'Adverbs of manner', SRC_DOC, `<p class="lead">Advérbio de modo diz <b>COMO</b> a pessoa faz: em geral, palavra + <b>-ly</b>.</p>
       <table class="en-tbl"><thead><tr><th scope="col">Adjetivo</th><th scope="col">Advérbio</th></tr></thead><tbody>
       <tr><td lang="en">quick</td><td lang="en">quickly</td></tr><tr><td lang="en">slow</td><td lang="en">slowly</td></tr><tr><td lang="en">careful</td><td lang="en">carefully</td></tr><tr><td lang="en">good</td><td lang="en"><b>well</b> (especial)</td></tr></tbody></table>
@@ -352,6 +461,8 @@ V.esportes = (el) => {
 V.cidade = (el) => {
   EA.ctx.reset({ screen: 'cidade', title: 'Cidade, objetos, materiais e direções', concept: 'directions' });
   el.append(h(`<div>${STYLE}<p class="eyebrow">Missão 3 · 7. Unit Goodbye</p><h1 class="screen-title">City · coisas · materiais</h1>
+    ${sec('c0', '🗺️ Explore a cidade: toque nos prédios', SRC_EXTRA, '<div id="cg"></div>')}
+    ${warn('📚', 'LIBRARY NÃO É LIVRARIA', '<b lang="en">library</b> = biblioteca (pega livro emprestado). Livraria é <b lang="en">bookstore</b>.')}
     ${sec('c1', 'Places in city', SRC_DOC, exList([
       ['library', 'biblioteca (não é livraria!)'], ['bakery', 'padaria'], ['post office', 'correio'], ['bank', 'banco'], ['supermarket', 'supermercado'], ['hospital', 'hospital'], ['park', 'parque'], ['cinema', 'cinema'],
     ]))}
@@ -362,6 +473,7 @@ V.cidade = (el) => {
     ${xara('No mapa, imagine que você está na estrela olhando para cima. Esquerda e direita são as <b>suas</b>.')}
     ${sec('c5', 'Sua vez', SRC_EXTRA, '<div id="qz"></div>')}</div>`));
   $('#qz', el).replaceWith(EA.quizBlock(['city'], 6));
+  CityGame($('#cg', el));
   const chk = () => { const S = ST(); if (['ci8', 'ci9', 'ci10'].filter(id => S.correct[id]).length >= 2) EA.act('act_dir', '✓ Direções no mapa'); };
   el.addEventListener('click', () => setTimeout(chk, 50));
 };
@@ -396,10 +508,11 @@ V.gostos = (el) => {
 V.posse = (el) => {
   EA.ctx.reset({ screen: 'posse', title: 'Demonstrativos, whose e pronomes possessivos', concept: 'possessive' });
   el.append(h(`<div>${STYLE}<p class="eyebrow">Missão 5 · 7. Unit Goodbye</p><h1 class="screen-title">This · Whose · Mine</h1>
+    ${sec('w0', '👆 Toque na cena: perto ou longe?', SRC_EXTRA, '<div id="ds"></div>')}
     ${sec('w1', 'Demonstratives', SRC_DOC, `<table class="en-tbl"><thead><tr><th scope="col"></th><th scope="col">1 coisa</th><th scope="col">várias</th></tr></thead><tbody>
       <tr><th scope="row">Perto</th><td lang="en">this</td><td lang="en">these</td></tr><tr><th scope="row">Longe</th><td lang="en">that</td><td lang="en">those</td></tr></tbody></table>
       ${exList([['This is my ball.', 'Esta é a minha bola. (perto, 1)'], ['These are my shoes.', 'Estes são meus sapatos. (perto, vários)'], ['That is your house.', 'Aquela é a sua casa. (longe, 1)'], ['Those are birds.', 'Aqueles são pássaros. (longe, vários)']])}`)}
-    ${sec('w2', 'Whose', SRC_DOC, exList([['Whose cap is this?', 'De quem é este boné?'], ['It\'s Pedro\'s.', 'É do Pedro.'], ['It\'s mine.', 'É meu.']]) + '<p class="muted" style="font-size:13px">Whose = de quem · Who = quem.</p>')}
+    ${sec('w2', 'Whose', SRC_DOC, exList([['Whose cap is this?', 'De quem é este boné?'], ['It\'s Pedro\'s.', 'É do Pedro.'], ['It\'s mine.', 'É meu.']]) + warn('❓', 'WHOSE ≠ WHO', '<b lang="en">Whose</b> = de quem? (posse) · <b lang="en">Who</b> = quem? (pessoa)'))}
     ${sec('w3', 'Possessive pronouns', SRC_DOC, `<table class="en-tbl"><thead><tr><th scope="col">Antes do nome</th><th scope="col">Sozinho</th></tr></thead><tbody>
       <tr><td lang="en">my ball</td><td lang="en">mine</td></tr><tr><td lang="en">your ball</td><td lang="en">yours</td></tr><tr><td lang="en">his ball</td><td lang="en">his</td></tr><tr><td lang="en">her ball</td><td lang="en">hers</td></tr><tr><td lang="en">our ball</td><td lang="en">ours</td></tr><tr><td lang="en">their ball</td><td lang="en">theirs</td></tr></tbody></table>
       ${exList([['This is my shirt. It\'s mine.', 'Esta é a minha camisa. É minha.'], ['Is this your pen? Yes, it\'s mine.', 'Esta caneta é sua? Sim, é minha.']])}`)}
@@ -412,6 +525,7 @@ V.posse = (el) => {
     { w: ['Those', 'shoes', 'are', 'theirs'], pt: 'Aqueles sapatos são deles.', why: 'Those (longe, vários) + theirs.', hint: 'Longe e vários: Those.' },
   ], 'act_b_whose');
   $('#qz', el).replaceWith(EA.quizBlock(['whose'], 6));
+  DemoScene($('#ds', el));
 };
 
 V.revisao = (el) => {
@@ -433,6 +547,9 @@ V.simulado = (el) => {
   EA.Quiz($('.quiz', el), shuffle(pick), { mode: 'exam' });
 };
 
+CONCEPTS.forEach(c => { if (KW[c.id]) c.kw = KW[c.id]; });
+const goTo = () => { const s = new URLSearchParams(location.hash.split('?')[1] || '').get('s'); if (s) setTimeout(() => { const x = document.getElementById(s); x && x.scrollIntoView({ block: 'start' }); }, 150); };
+Object.keys(V).forEach(k => { const f = V[k]; V[k] = (el) => { f(el); goTo(); }; });
 EA.registerPack({
   id: ID, version: 1, status: 'active',
   owner_profile_ids: ['joao'],
@@ -443,7 +560,7 @@ EA.registerPack({
     { type: 'pdf', name: 'Lista oficial de conteúdos da recuperação final (Língua Inglesa)' },
     { type: 'notes', name: 'Exemplos e exercícios autorais do EXPLICA AI (não são do livro)' },
   ],
-  common_mistakes: Object.values(ERR).map(e => e.n),
+  common_mistakes: Object.values(ERR).map(e => e.n), errors: ERR, mastery: 'firm',
   tutor_context: 'Caderno de Inglês (5º ano): be going to para planos (afirmativa, negativa, pergunta, respostas curtas, What are you going to do?), esportes e convites, advérbios de modo, lugares da cidade, objetos, materiais, direções, like/love/hate + -ing (preferências), demonstrativos, whose e pronomes possessivos.',
   topics: TOPICS, badges: BADGES, questions: Q, concepts: CONCEPTS,
   tabs: [['home', 'book', 'Caderno'], ['planos', 'target', 'Going to'], ['esportes', 'trophy', 'Sports'], ['cidade', 'map', 'City'], ['gostos', 'flame', 'Likes'], ['posse', 'user', 'Whose']],

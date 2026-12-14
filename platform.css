@@ -319,3 +319,31 @@ img{height:auto}
 .brand-hero .bh-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--color-background-inverse) 80%,transparent) 0%,transparent 20%),linear-gradient(0deg,color-mix(in srgb,var(--color-background-inverse) 92%,transparent) 0%,color-mix(in srgb,var(--color-background-inverse) 60%,transparent) 38%,transparent 62%)}
 .brand-hero h1{margin-top:auto;padding-top:var(--space-12);text-shadow:0 1px 18px color-mix(in srgb,var(--color-background-inverse) 70%,transparent)}
 .brand-hero .verbs span{color:var(--color-text-inverse)}
+
+/* ===== Missão do dia · miniaula · explica de volta · laboratórios (cadernos de recuperação, 14/12/2026) ===== */
+.daily-card{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;border-radius:var(--r-lg);background:var(--color-brand-accent);color:var(--ink-900);text-decoration:none;box-shadow:var(--shadow-1,0 2px 8px rgba(0,0,0,.08));min-height:64px}
+.daily-card b{display:block;font-size:17px}.daily-card small{display:block;font-size:13px;opacity:.85;margin-top:2px}
+.daily-card .dc-ico{font-size:28px;flex:none}.daily-card .dc-streak{margin-left:auto;font-weight:800;font-size:16px;flex:none}
+.daily-card.done{background:var(--color-feedback-success-bg);color:var(--color-feedback-success-text)}
+.daily-card:focus-visible{outline:3px solid var(--color-brand-primary);outline-offset:3px}
+.dm-steps{list-style:none;display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;padding:0}
+.dm-steps li{padding:6px 12px;border-radius:999px;background:var(--color-background-sunken);font-size:14px}
+.dm-steps li.ok{background:var(--color-feedback-success-bg);color:var(--color-feedback-success-text)}.dm-steps li.ok::after{content:' ✓'}
+.mini-aula{margin:10px 0;padding:12px 14px;border-radius:var(--r);background:var(--color-background-sunken);border-left:4px solid var(--color-brand-accent)}
+.mini-aula p{margin:2px 0}
+.xb-q{font-size:17px;margin:4px 0}.xb-in{width:100%;min-height:88px;margin:8px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--color-border-strong);font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.xb-in:focus-visible{outline:3px solid var(--color-brand-primary);outline-offset:2px}
+.lab-stage{border-radius:var(--r-lg);background:var(--card);border:1.5px solid var(--color-border-subtle);padding:14px;margin-top:12px}
+.lab-stage svg{display:block;width:100%;height:auto;max-width:460px;margin:0 auto;touch-action:manipulation}
+.lab-q{font-size:18px;font-weight:700;margin:4px 0 10px}
+.lab-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.lab-opts button{min-height:48px;border-radius:14px;border:1.5px solid var(--color-border-strong);background:var(--card);font:inherit;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer}
+.lab-opts button.right{background:var(--color-feedback-success-bg);border-color:var(--color-feedback-success);color:var(--color-feedback-success-text)}
+.lab-opts button.wrong{background:var(--color-feedback-error-bg);border-color:var(--color-feedback-error-border);color:var(--color-feedback-error-text)}
+.lab-fb{margin-top:10px;min-height:24px}.lab-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tap{cursor:pointer}.tap:focus-visible{outline:3px solid var(--color-brand-primary)}
+.tap-hit{fill:transparent;cursor:pointer}
+.lab-stage .lit{filter:drop-shadow(0 0 6px var(--color-brand-accent))}
+@media (prefers-reduced-motion:reduce){.daily-card,.lab-stage *{transition:none!important;animation:none!important}}
+/* barra do topo em telas estreitas: com o progresso de 2 dígitos ela passava 3 a 9 px da largura (medido a 375 px) */
+@media (max-width:390px){.topbar-right{gap:6px}.brand{letter-spacing:.02em}.prof-btn{padding-right:10px}}
