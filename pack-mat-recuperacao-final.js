@@ -34,21 +34,21 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 /* ---------------- tópicos (cada um aponta para itens oficiais) ---------------- */
 const TOPICS = {
-  eq:    { name: 'Termo desconhecido', sub: 'Equação do 1º grau', ico: '❓', c: 'var(--color-brand-primary)', bg: 'var(--learn-clima-bg)', route: 'algebra', sec: 'a1', acts: ['g_eq'], block: 'Álgebra',
+  eq:    { name: 'Termo desconhecido', sub: 'Equação do 1º grau', ico: '❓', c: 'var(--color-brand-primary)', bg: 'var(--learn-clima-bg)', route: 'algebra', sec: 'a1', acts: ['g_eq', 'lab_bal'], block: 'Álgebra',
            official: ['O termo desconhecido', 'Equação do 1° grau', 'Resolução de uma equação do primeiro grau'] },
-  pct:   { name: 'Porcentagem', sub: 'Razão centesimal · fator', ico: '％', c: 'var(--learn-zm)', bg: 'var(--learn-zm-bg)', route: 'algebra', sec: 'a2', acts: ['g_pct', 'g_fat'], block: 'Álgebra',
+  pct:   { name: 'Porcentagem', sub: 'Razão centesimal · fator', ico: '％', c: 'var(--learn-zm)', bg: 'var(--learn-zm-bg)', route: 'algebra', sec: 'a2', acts: ['g_pct', 'g_fat', 'lab_pct'], block: 'Álgebra',
            official: ['Porcentagem', 'Razão Centesimal', 'Fator Multiplicativo (Aumento e Desconto)'] },
   juros: { name: 'Juros simples', sub: 'Juro · montante', ico: '💰', c: 'var(--learn-vegetacao)', bg: 'var(--learn-vegetacao-bg)', route: 'algebra', sec: 'a3', acts: ['g_jur'], block: 'Álgebra',
            official: ['Juro', 'Montante'] },
-  fra:   { name: 'Frações', sub: '+ − × ÷', ico: '🍕', c: 'var(--learn-relevo)', bg: 'var(--learn-relevo-bg)', route: 'aritmetica', sec: 'r1', acts: ['g_fra'], block: 'Aritmética',
+  fra:   { name: 'Frações', sub: '+ − × ÷', ico: '🍕', c: 'var(--learn-relevo)', bg: 'var(--learn-relevo-bg)', route: 'aritmetica', sec: 'r1', acts: ['g_fra', 'lab_piz'], block: 'Aritmética',
            official: ['Operações com números fracionários', 'Adição de frações', 'Subtração de frações', 'Multiplicação de frações', 'Divisão de frações'] },
-  dec:   { name: 'Números decimais', sub: 'Fração decimal · operações', ico: '🔢', c: 'var(--learn-st)', bg: 'var(--learn-st-bg)', route: 'aritmetica', sec: 'r2', acts: ['g_dfr', 'g_dop'], block: 'Aritmética',
+  dec:   { name: 'Números decimais', sub: 'Fração decimal · operações', ico: '🔢', c: 'var(--learn-st)', bg: 'var(--learn-st-bg)', route: 'aritmetica', sec: 'r2', acts: ['g_dfr', 'g_dop', 'lab_lin'], block: 'Aritmética',
            official: ['Transformação de número decimal em fração decimal', 'Transformação de fração decimal em número decimal', 'Operações com números decimais (adição, subtração, multiplicação e divisão)'] },
-  vol:   { name: 'Volume e capacidade', sub: 'Cubo · paralelepípedo · litro', ico: '🧊', c: 'var(--learn-clima)', bg: 'var(--learn-clima-bg)', route: 'geometria', sec: 'g1', acts: ['g_vol', 'g_cap'], block: 'Geometria',
+  vol:   { name: 'Volume e capacidade', sub: 'Cubo · paralelepípedo · litro', ico: '🧊', c: 'var(--learn-clima)', bg: 'var(--learn-clima-bg)', route: 'geometria', sec: 'g1', acts: ['g_vol', 'g_cap', 'lab_cub'], block: 'Geometria',
            official: ['Medidas de capacidade', 'Conversão entre capacidade e volume', 'Cálculo de volume', 'Paralelepípedo', 'Cubo'] },
   massa: { name: 'Massa', sub: 'Grama · múltiplos', ico: '⚖️', c: 'var(--learn-ag)', bg: 'var(--learn-zm-bg)', route: 'geometria', sec: 'g2', acts: ['g_mas'], block: 'Geometria',
            official: ['Unidades de medida de massa (grama)', 'Múltiplos e Submúltiplos da unidade grama', 'Conversão de unidades de medida de massa'] },
-  tempo: { name: 'Tempo', sub: 'Hora · minuto · segundo', ico: '⏱️', c: 'var(--learn-mn)', bg: 'var(--learn-relevo-bg)', route: 'geometria', sec: 'g3', acts: ['g_tem'], block: 'Geometria',
+  tempo: { name: 'Tempo', sub: 'Hora · minuto · segundo', ico: '⏱️', c: 'var(--learn-mn)', bg: 'var(--learn-relevo-bg)', route: 'geometria', sec: 'g3', acts: ['g_tem', 'lab_rel'], block: 'Geometria',
            official: ['Unidades de tempo (hora)', 'Múltiplos e Submúltiplos da unidade de tempo', 'Conversão de unidades de medida de tempo'] },
 };
 const BADGES = [
@@ -236,6 +236,187 @@ function Trainer(el, keys, label) {
   next();
 }
 
+/* ---------------- Laboratório visual (tocar, ver, conferir) ---------------- */
+/* palavras-chave do "Explica de volta" (variações separadas por |) */
+const KW = {
+  equacao: ['contrária|contraria|inversa|oposta', 'dois lados|os dois lados|ambos', 'x sozinho|isolar|deixar o x'],
+  porcentagem: ['100|cem', 'dividir|÷|/', 'multiplic|vezes|×'],
+  fator: ['aumento', 'desconto', '1 +|1+|mais 1', '1 -|1−|menos'],
+  juros: ['juro', 'montante', 'capital', 'taxa', 'tempo|meses'],
+  'fracao-soma': ['denominador', 'igual|iguais|mesmo', 'numerador|de cima', 'não soma|nao soma|não se soma'],
+  'fracao-div': ['inverso|inverte|vira', 'multiplic'],
+  'dec-fracao': ['casa|casas', '10|100|1000', 'décimo|decimo|centésimo|centesimo'],
+  'dec-ops': ['vírgula|virgula', 'embaixo|alinhad|casas'],
+  volume: ['comprimento', 'largura', 'altura', 'cm3|cm³|cúbico|cubico'],
+  capacidade: ['litro', '1000|1.000|mil', 'ml|mililitro', 'dm3|dm³'],
+  massa: ['grama', 'kg|quilo', '1000|1.000|mil'],
+  tempo: ['60|sessenta', 'hora', 'minuto', 'não é 100|nao e 100|não 100|nao 100'],
+};
+const warn = (emo, title, body) => `<div class="warn"><span class="emo" aria-hidden="true">${emo}</span><div><b>${title}</b><p>${body}</p></div></div>`;
+const CNT = {};
+const labOK = (fb, html, key) => { fx.ok(); CNT[key] = (CNT[key] || 0) + 1; if (CNT[key] >= 3) EA.act(key, '⭐ Laboratório concluído'); fb.innerHTML = `<div class="remind good"><div class="h">✓ Certo!</div>${html}</div>`; };
+const labNO = (fb, html) => { fx.err(); fb.innerHTML = `<div class="remind fix"><p>${html}</p></div>`; };
+const optsBtns = (vals) => `<div class="lab-opts">${shuffle([...new Set(vals.map(String))]).map(v => `<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+const tapKeys = (node, fn) => { node.addEventListener('click', fn); node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); };
+const nextBtn = (fb, label, fn) => { fb.insertAdjacentHTML('beforeend', `<button class="btn btn-dark sm" type="button" data-n style="margin-top:8px">${label}</button>`); $('[data-n]', fb).onclick = fn; };
+
+/* Balança: a·x + b = c. Tire pesinhos dos dois lados, reparta, descubra x. */
+function LabBalanca(el) {
+  let a, x, b, c, b0, c0, split;
+  const ax = () => (a === 1 ? 'x' : a + 'x');
+  const draw = () => {
+    const left = Array.from({ length: a }, (_, k) => `<rect x="${28 + k * 42}" y="134" width="36" height="36" rx="6" fill="var(--color-brand-primary)"/><text x="${46 + k * 42}" y="159" text-anchor="middle" font-family="Lexend,Arial" font-size="20" font-weight="700" fill="#fff">x</text>`).join('')
+      + Array.from({ length: b }, (_, k) => `<circle cx="${36 + (k % 5) * 24}" cy="${118 - Math.floor(k / 5) * 22}" r="9" fill="#D9A21C"/>`).join('');
+    const per = c / a;
+    const right = Array.from({ length: c }, (_, k) => { const col = split ? ['#2872D9', '#E0527A', '#23935A'][Math.floor(k / per)] : '#D9A21C';
+      return `<circle cx="${212 + (k % 5) * 24}" cy="${160 - Math.floor(k / 5) * 22}" r="9" fill="${col}"/>`; }).join('');
+    $('.bal', el).innerHTML = `<svg viewBox="0 0 360 200" role="img" aria-label="Balança: ${a} caixa(s) x e ${b} pesinho(s) de um lado; ${c} pesinho(s) do outro">
+      <polygon points="180,180 166,196 194,196" fill="#4A5568"/><rect x="176" y="34" width="8" height="150" fill="#4A5568"/><rect x="20" y="30" width="320" height="8" rx="4" fill="#4A5568"/>
+      <rect x="18" y="172" width="150" height="8" rx="4" fill="#9AA4B2"/><rect x="192" y="172" width="150" height="8" rx="4" fill="#9AA4B2"/>
+      <line x1="40" y1="38" x2="30" y2="172" stroke="#9AA4B2" stroke-width="2"/><line x1="150" y1="38" x2="160" y2="172" stroke="#9AA4B2" stroke-width="2"/>
+      <line x1="210" y1="38" x2="200" y2="172" stroke="#9AA4B2" stroke-width="2"/><line x1="320" y1="38" x2="330" y2="172" stroke="#9AA4B2" stroke-width="2"/>${left}${right}</svg>`;
+    $('.lab-q', el).textContent = `${ax()}${b ? ' + ' + b : ''} = ${c}`;
+  };
+  const start = () => {
+    a = R_(1, 3); x = R_(1, 5); b = R_(1, 6); c = a * x + b; b0 = b; c0 = c; split = false;
+    el.innerHTML = `<div class="lab-stage"><p class="muted">A balança está equilibrada. O que você fizer de um lado, faça do outro.</p><p class="lab-q mt-big"></p><div class="bal"></div>
+      <div class="lab-row"><button class="btn btn-primary sm" data-a="tira" type="button">Tirar 1 pesinho dos dois lados</button>${a > 1 ? `<button class="btn btn-ghost sm" data-a="rep" type="button">Repartir em ${a} grupos</button>` : ''}</div><div class="lab-fb" aria-live="polite"></div></div>`;
+    draw(); const fb = $('.lab-fb', el);
+    const ask = () => {
+      fb.innerHTML = `<p><b>Quanto vale x?</b></p>${optsBtns([x, x + 1, x > 1 ? x - 1 : x + 2, c])}`;
+      $$('[data-v]', fb).forEach(bt => bt.onclick = () => {
+        if (+bt.dataset.v === x) { labOK(fb, `<p>${ax()} + ${b0} = ${c0} → ${ax()} = ${c0 - b0} → <b>x = ${x}</b></p><p>Confira: ${a === 1 ? '' : a + ' × '}${x} + ${b0} = ${c0} ✓</p>`, 'lab_bal'); nextBtn(fb, 'Outra balança', start); }
+        else { bt.classList.add('wrong'); fx.err(); }
+      });
+    };
+    $('[data-a="tira"]', el).onclick = () => {
+      if (!b) { fx.err(); fb.innerHTML = `<p>Do lado do x já não tem pesinho solto.${a > 1 ? ' Agora reparta.' : ''}</p>`; return; }
+      b--; c--; fx.tap(); draw();
+      if (b) fb.innerHTML = '<p>Tirou 1 dos dois lados. Continua equilibrada.</p>';
+      else if (a === 1) ask();
+      else fb.innerHTML = `<p>Pronto: só as ${a} caixas x de um lado. Agora reparta os ${c} pesinhos em ${a} grupos iguais.</p>`;
+    };
+    const rb = $('[data-a="rep"]', el);
+    if (rb) rb.onclick = () => { if (b) { fx.err(); fb.innerHTML = '<p>Primeiro tire os pesinhos soltos do lado do x.</p>'; return; } split = true; draw(); fx.tap(); ask(); };
+  };
+  start();
+}
+/* Pizza: pinte a fração (ou a soma de frações com o mesmo denominador). */
+function LabPizza(el) {
+  let d, n, parts, sel;
+  const wedge = (i) => { const a0 = (i / d) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / d) * 2 * Math.PI - Math.PI / 2, r = 100;
+    return `M110 110 L${(110 + r * Math.cos(a0)).toFixed(2)} ${(110 + r * Math.sin(a0)).toFixed(2)} A${r} ${r} 0 0 1 ${(110 + r * Math.cos(a1)).toFixed(2)} ${(110 + r * Math.sin(a1)).toFixed(2)} Z`; };
+  const start = () => {
+    const sum = Math.random() < .45; d = pick(sum ? [4, 6, 8] : [2, 3, 4, 5, 6, 8]); sel = new Set();
+    if (sum) { const n1 = R_(1, d - 2), n2 = R_(1, d - 1 - n1); parts = [n1, n2]; n = n1 + n2; } else { parts = null; n = R_(1, d - 1); }
+    el.innerHTML = `<div class="lab-stage"><p class="lab-q">${parts ? `Pinte ${parts[0]}/${d} + ${parts[1]}/${d}. Quanto dá?` : `Pinte ${n}/${d} da pizza.`}</p>
+      <svg viewBox="0 0 220 220" role="group" aria-label="Pizza dividida em ${d} pedaços iguais" style="max-width:280px">${Array.from({ length: d }, (_, i) => `<path class="tap" data-s="${i}" tabindex="0" role="button" aria-label="pedaço ${i + 1}" d="${wedge(i)}" fill="#FFF3CF" stroke="#C05621" stroke-width="3"/>`).join('')}</svg>
+      <p class="center muted" style="margin-top:6px">Pintados: <b class="cnt">0/${d}</b></p>
+      <div class="lab-row"><button class="btn btn-primary sm" data-a="ok" type="button">Conferir</button></div><div class="lab-fb" aria-live="polite"></div></div>`;
+    const fb = $('.lab-fb', el);
+    $$('[data-s]', el).forEach(s => tapKeys(s, () => { const i = +s.dataset.s; sel.has(i) ? sel.delete(i) : sel.add(i); s.setAttribute('fill', sel.has(i) ? '#E8792F' : '#FFF3CF'); fx.tap(); $('.cnt', el).textContent = `${sel.size}/${d}`; }));
+    $('[data-a="ok"]', el).onclick = () => {
+      if (sel.size === n) { labOK(fb, `<p>${parts ? `${parts[0]}/${d} + ${parts[1]}/${d} = <b>${n}/${d}</b>. O denominador (${d}) não muda: só somamos os pedaços.` : `<b>${n}/${d}</b>: ${n} de ${d} pedaços iguais.`}</p>`, 'lab_piz'); nextBtn(fb, 'Outra pizza', start); }
+      else labNO(fb, `Você pintou ${sel.size}/${d}. ${parts ? `Some só os de cima: ${parts[0]} + ${parts[1]}.` : `Precisa pintar ${n} pedaços.`}`);
+    };
+  };
+  start();
+}
+/* Reta numérica: décimos entre 0 e 1. */
+function LabReta(el) {
+  const start = () => {
+    const k = R_(1, 9), asF = Math.random() < .4;
+    el.innerHTML = `<div class="lab-stage"><p class="lab-q">Toque em <b>${asF ? k + '/10' : '0,' + k}</b> na reta.</p>
+      <svg viewBox="0 0 360 110" role="group" aria-label="Reta numérica de 0 a 1 dividida em décimos"><line x1="30" y1="50" x2="330" y2="50" stroke="#0B101B" stroke-width="3"/>
+      ${Array.from({ length: 11 }, (_, i) => `<g class="tap" data-t="${i}" tabindex="0" role="button" aria-label="marca ${i} de 10"><rect class="tap-hit" x="${15 + i * 30}" y="6" width="30" height="88"/><line x1="${30 + i * 30}" y1="${i % 10 ? 40 : 34}" x2="${30 + i * 30}" y2="${i % 10 ? 60 : 66}" stroke="#0B101B" stroke-width="${i % 10 ? 2 : 3}"/><circle class="dot" cx="${30 + i * 30}" cy="50" r="0" fill="#E8792F"/></g>`).join('')}
+      <text x="30" y="90" text-anchor="middle" font-family="Lexend,Arial" font-size="16" font-weight="700">0</text><text x="330" y="90" text-anchor="middle" font-family="Lexend,Arial" font-size="16" font-weight="700">1</text></svg><div class="lab-fb" aria-live="polite"></div></div>`;
+    const fb = $('.lab-fb', el);
+    $$('[data-t]', el).forEach(g => tapKeys(g, () => {
+      const i = +g.dataset.t; $('.dot', g).setAttribute('r', 9);
+      if (i === k) { labOK(fb, `<p><b>0,${k} = ${k}/10</b> (${k} décimos). Uma casa depois da vírgula = décimos.</p>`, 'lab_lin'); nextBtn(fb, 'Outro número', start); }
+      else { labNO(fb, `Essa marca é ${i === 0 ? '0' : i === 10 ? '1' : '0,' + i} (${i}/10). Conte os pedacinhos a partir do 0.`); setTimeout(() => $('.dot', g).setAttribute('r', 0), 700); }
+    }));
+  };
+  start();
+}
+/* Cubinhos: conte o volume de um bloco feito de cubos de 1 cm³. */
+function LabCubos(el) {
+  const start = () => {
+    const C = R_(2, 4), L = R_(2, 3), A = R_(1, 3), V = C * L * A, u = 22, ox = 150, oy = 30;
+    const P = (x, y, z) => `${(ox + (x - y) * u * .866).toFixed(1)},${(oy + (x + y) * u * .5 - z * u + A * u).toFixed(1)}`;
+    let cubes = '';
+    for (let z = 0; z < A; z++) for (let x = 0; x < C; x++) for (let y = 0; y < L; y++)
+      cubes += `<polygon points="${P(x, y, z + 1)} ${P(x + 1, y, z + 1)} ${P(x + 1, y + 1, z + 1)} ${P(x, y + 1, z + 1)}" fill="#9CC3F5" stroke="#1F3A68" stroke-width="1.2"/>`
+        + `<polygon points="${P(x + 1, y, z)} ${P(x + 1, y + 1, z)} ${P(x + 1, y + 1, z + 1)} ${P(x + 1, y, z + 1)}" fill="#5B8FD9" stroke="#1F3A68" stroke-width="1.2"/>`
+        + `<polygon points="${P(x, y + 1, z)} ${P(x + 1, y + 1, z)} ${P(x + 1, y + 1, z + 1)} ${P(x, y + 1, z + 1)}" fill="#3F6FB8" stroke="#1F3A68" stroke-width="1.2"/>`;
+    el.innerHTML = `<div class="lab-stage"><p class="lab-q">Quantos cubinhos de 1 cm³ formam este bloco?</p>
+      <svg viewBox="0 0 300 ${Math.ceil(oy + (C + L) * u * .5 + A * u + 20)}" role="img" aria-label="Bloco de ${C} por ${L} por ${A} cubinhos" style="max-width:320px">${cubes}</svg>
+      <p class="center muted">comprimento ${C} · largura ${L} · altura ${A}</p>${optsBtns([V, C * L === V ? V + C : C * L, C + L + A === V ? V + 1 : C + L + A, V + C * L])}<div class="lab-fb" aria-live="polite"></div></div>`;
+    const fb = $('.lab-fb', el);
+    $$('[data-v]', el).forEach(bt => bt.onclick = () => {
+      if (+bt.dataset.v === V) { bt.classList.add('right'); labOK(fb, `<p>${C} × ${L} × ${A} = <b>${V} cubinhos = ${V} cm³</b>. Uma camada tem ${C * L}; são ${A} camada(s).</p>`, 'lab_cub'); nextBtn(fb, 'Outro bloco', start); }
+      else { bt.classList.add('wrong'); labNO(fb, `Conte uma camada (${C} × ${L}) e multiplique pela altura (${A}).`); }
+    });
+  };
+  start();
+}
+/* Relógio: ler as horas e somar duração. */
+function LabRelogio(el) {
+  const fmt = (hh, mm) => `${hh}h${String(mm).padStart(2, '0')}`;
+  const start = () => {
+    const h = R_(1, 10), m = pick([0, 15, 30, 45, 10, 20, 40, 50]), dur = Math.random() < .5;
+    const ma = m * 6, ha = (h % 12) * 30 + m * .5;
+    const hand = (ang, len, w, col) => `<line x1="100" y1="100" x2="${(100 + len * Math.sin(ang * Math.PI / 180)).toFixed(1)}" y2="${(100 - len * Math.cos(ang * Math.PI / 180)).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const nums = Array.from({ length: 12 }, (_, i) => { const n = i + 1, ag = n * 30 * Math.PI / 180; return `<text x="${(100 + 72 * Math.sin(ag)).toFixed(1)}" y="${(106 - 72 * Math.cos(ag)).toFixed(1)}" text-anchor="middle" font-family="Lexend,Arial" font-size="16" font-weight="700">${n}</text>`; }).join('');
+    let q, right, opts, why, tip;
+    if (!dur) {
+      q = 'Que horas o relógio mostra?'; right = fmt(h, m);
+      opts = [right, fmt(m / 5 || 12, (h % 12) * 5), fmt(h + 1, m), fmt(h, (m + 30) % 60)];
+      why = `O ponteiro <b>pequeno</b> marca a hora (${h}); o <b>grande</b> marca os minutos (${m}).`; tip = 'O ponteiro pequeno é a hora; o grande, os minutos (cada número vale 5 minutos).';
+    } else {
+      const add = pick([[1, 30], [0, 45], [2, 15], [1, 45]]), tm = h * 60 + m + add[0] * 60 + add[1]; right = fmt(Math.floor(tm / 60), tm % 60);
+      const dlab = `${add[0] ? add[0] + ' h ' : ''}${add[1]} min`;
+      q = `O jogo começa na hora do relógio e dura ${dlab}. A que horas acaba?`;
+      const noCarry = `${h + add[0]}h${m + add[1]}`; // erro comum: não transformar 60 min em 1 h
+      opts = [right, fmt(Math.floor((tm + 15) / 60), (tm + 15) % 60), fmt(Math.floor((tm - 15) / 60), (tm - 15) % 60), m + add[1] >= 60 ? noCarry : fmt(Math.floor((tm + 60) / 60), (tm + 60) % 60)];
+      why = `${fmt(h, m)} + ${dlab} = <b>${right}</b>. Lembre: 60 minutos fazem 1 hora.`; tip = `Comece em ${fmt(h, m)} e some ${dlab}. A cada 60 minutos, vira mais 1 hora.`;
+    }
+    el.innerHTML = `<div class="lab-stage"><p class="lab-q">${q}</p><svg viewBox="0 0 200 200" role="img" aria-label="Relógio marcando ${fmt(h, m)}" style="max-width:240px">
+      <circle cx="100" cy="100" r="92" fill="#fff" stroke="#0B101B" stroke-width="5"/>${nums}${hand(ha, 48, 7, '#0B101B')}${hand(ma, 70, 4, '#E8792F')}<circle cx="100" cy="100" r="6" fill="#0B101B"/></svg>
+      ${optsBtns(opts)}<div class="lab-fb" aria-live="polite"></div></div>`;
+    const fb = $('.lab-fb', el);
+    $$('[data-v]', el).forEach(bt => bt.onclick = () => {
+      if (bt.dataset.v === right) { bt.classList.add('right'); labOK(fb, `<p>${why}</p>`, 'lab_rel'); nextBtn(fb, 'Outro relógio', start); }
+      else { bt.classList.add('wrong'); labNO(fb, `${tip} Tente de novo.`); }
+    });
+  };
+  start();
+}
+/* Quadro de 100: pinte a porcentagem (toque na linha = 10%, no quadradinho = 1%). */
+function LabPct(el) {
+  const start = () => {
+    const p = pick([10, 20, 25, 30, 50, 75, 5, 15, 40]), on = new Set();
+    el.innerHTML = `<div class="lab-stage"><p class="lab-q">Pinte <b>${p}%</b> do quadro.</p><p class="muted" style="font-size:13px">Toque no “10%” da linha para pintar 10 de uma vez, ou em cada quadradinho.</p>
+      <svg viewBox="0 0 340 304" role="group" aria-label="Quadro de 100 quadradinhos">${Array.from({ length: 10 }, (_, r) => `<g class="tap" data-r="${r}" tabindex="0" role="button" aria-label="linha ${r + 1}: 10 por cento"><rect x="0" y="${r * 30 + 3}" width="34" height="26" rx="6" fill="#E3EEFC"/><text x="17" y="${r * 30 + 21}" text-anchor="middle" font-family="Lexend,Arial" font-size="12" font-weight="700">10%</text></g>`
+        + Array.from({ length: 10 }, (_, c) => `<rect class="tap sq" data-q="${r * 10 + c}" x="${40 + c * 30}" y="${r * 30 + 2}" width="28" height="28" rx="4" fill="#fff" stroke="#9AA4B2"/>`).join('')).join('')}</svg>
+      <p class="center muted">Pintados: <b class="cnt">0%</b></p><div class="lab-row"><button class="btn btn-primary sm" data-a="ok" type="button">Conferir</button><button class="btn btn-ghost sm" data-a="clr" type="button">Limpar</button></div><div class="lab-fb" aria-live="polite"></div></div>`;
+    const fb = $('.lab-fb', el), paint = () => { $$('.sq', el).forEach(s => s.setAttribute('fill', on.has(+s.dataset.q) ? '#E0527A' : '#fff')); $('.cnt', el).textContent = on.size + '%'; };
+    $$('.sq', el).forEach(s => s.addEventListener('click', () => { const i = +s.dataset.q; on.has(i) ? on.delete(i) : on.add(i); fx.tap(); paint(); }));
+    $$('[data-r]', el).forEach(g => tapKeys(g, () => { const r = +g.dataset.r, row = Array.from({ length: 10 }, (_, c) => r * 10 + c), all = row.every(i => on.has(i)); row.forEach(i => (all ? on.delete(i) : on.add(i))); fx.tap(); paint(); }));
+    $('[data-a="clr"]', el).onclick = () => { on.clear(); paint(); };
+    $('[data-a="ok"]', el).onclick = () => {
+      if (on.size === p) { labOK(fb, `<p><b>${p}% = ${p}/100 = ${br(p / 100)}</b>: ${p} de cada 100.</p>`, 'lab_pct'); nextBtn(fb, 'Outra porcentagem', start); }
+      else labNO(fb, `Você pintou ${on.size}%. Precisa de ${p} quadradinhos de 100.`);
+    };
+  };
+  start();
+}
+const LABS = {
+  bal: ['⚖️ Balança', LabBalanca, 'equacao', 'balança da equação'], piz: ['🍕 Pizza', LabPizza, 'fracao-soma', 'pizza das frações'],
+  lin: ['📏 Reta', LabReta, 'dec-fracao', 'reta dos decimais'], cub: ['🧊 Cubinhos', LabCubos, 'volume', 'cubinhos do volume'],
+  rel: ['🕒 Relógio', LabRelogio, 'tempo', 'relógio'], pct: ['％ Quadro 100', LabPct, 'porcentagem', 'quadro de 100'],
+};
+
 /* ---------------- telas ---------------- */
 const SRC_DOC = `<span class="src-b mat">${EA.icon('file', 14)}Lista oficial de conteúdos</span>`;
 const SRC_EXTRA = `<span class="src-b ext">${EA.icon('facet', 14)}Exemplos do EXPLICA AI</span>`;
@@ -261,20 +442,20 @@ const V = {};
 V.home = (el) => {
   EA.ctx.reset({ screen: 'home', title: 'Início do caderno de Matemática', concept: null });
   const m = EA.mastery(), S = ST(), errs = Object.entries(S.errtypes || {}).filter(([k]) => ERR[k]).sort((a, b) => b[1] - a[1]);
-  const next = Object.entries(TOPICS).find(([k]) => m[k] < 100) || ['eq', TOPICS.eq];
   const blocks = ['Álgebra', 'Aritmética', 'Geometria'];
   el.append(h(`<div>${STYLE}
     <section class="hero mt-hero"><div class="flag"><span>5º ANO</span><span>MATEMÁTICA</span></div>
       <h1>Missão<em>Camisa 10</em></h1><p class="sub">Matemática · Recuperação final</p>
-      <div class="motto"><b>🧠 Entenda</b><b>✍️ Calcule</b><b>💡 Peça pista</b><b>🎯 Acerte</b></div></section>
+      <div class="motto"><b>👀 Veja</b><b>👆 Toque</b><b>✍️ Calcule</b><b>🎯 Acerte</b></div></section>
     <div class="mastery"><div class="ring" style="--p:${m.all}"><div>${m.all}%</div></div>
-      <p><strong>Domínio no app</strong>Acertos e treinos enchem o círculo. Não é previsão de nota.</p></div>
+      <p><strong>Domínio firme</strong>Enche de verdade quando você acerta sem pista em dias diferentes. Não é previsão de nota.</p></div>
+    ${EA.dailyCard(R)}
     <div class="callout" style="display:block;margin-top:12px"><p class="eyebrow">Sua prova</p><p id="mtExam" style="margin-top:4px">${esc(examLine(S))}</p>
       <label style="display:grid;gap:6px;margin-top:8px"><span class="muted" style="font-size:13px">Data da prova (fica só neste aparelho)</span><input type="date" id="mtDate" class="mt-in" style="width:220px" value="${esc(S.exam_date || '')}"></label></div>
-    ${xara('Três blocos, como na lista da escola: Álgebra, Aritmética e Geometria. Errou? Peça a pista ou veja a resolução.')}
     <div class="cta-grid">
-      <a class="btn btn-primary" href="${R}${next[1].route}?s=${next[1].sec}">${EA.icon('play', 20)} Continuar: ${esc(next[1].name)}</a>
-      <div class="btn-row"><a class="btn btn-ghost" href="${R}revisao"><i>${EA.icon('review', 24)}</i>Revisar erros</a><a class="btn btn-ghost" href="${R}simulado"><i>${EA.icon('target', 24)}</i>Simulado</a></div>
+      <a class="btn btn-primary" href="${R}missao">${EA.icon('play', 20)} Começar missão</a>
+      <div class="btn-row"><a class="btn btn-ghost" href="${R}revisao"><i>${EA.icon('review', 24)}</i>Revisão rápida</a><a class="btn btn-ghost" href="${R}simulado"><i>${EA.icon('target', 24)}</i>Simulado</a></div>
+      <a class="btn btn-dark" href="${R}lab">${EA.icon('bulb', 20)} Laboratório visual</a>
     </div>
     ${errs.length ? `<section class="section"><div class="section-h"><h2>Seus erros mais frequentes</h2></div><div style="display:grid;gap:8px">${errs.slice(0, 3).map(([k, n]) => `<div class="callout" style="display:block;background:var(--color-feedback-error-bg);border-color:var(--color-feedback-error-border)"><p><b>${ERR[k].n}</b> · ${n}×<br>${ERR[k].fix}</p></div>`).join('')}</div></section>` : ''}
     ${blocks.map(b => `<section class="section"><div class="section-h"><h2>${b}</h2></div><div class="trail">${Object.entries(TOPICS).filter(([, t]) => t.block === b).map(([k, t]) => `
@@ -284,6 +465,20 @@ V.home = (el) => {
   </div>`));
   $('#mtDate', el).onchange = (e) => { S.exam_date = e.target.value || null; EA.save(); $('#mtExam', el).textContent = examLine(S); toast('Data salva neste aparelho'); };
 };
+V.lab = (el) => {
+  const want = new URLSearchParams(location.hash.split('?')[1] || '').get('l'); const cur = LABS[want] ? want : 'bal';
+  el.append(h(`<div>${STYLE}<p class="eyebrow">👆 Laboratório visual</p><h1 class="screen-title">Veja a conta acontecer</h1>
+    <p class="lead">Toque, pinte, conte. Cada atividade traz desafios novos a cada vez.</p>
+    <div class="seg" role="group" aria-label="Escolha a atividade" style="flex-wrap:wrap">${Object.entries(LABS).map(([k, l]) => `<button data-l="${k}">${l[0]}</button>`).join('')}</div><div class="lab-host"></div></div>`));
+  const host = $('.lab-host', el);
+  const go = (k) => { $$('[data-l]', el).forEach(b => b.classList.toggle('on', b.dataset.l === k)); EA.ctx.reset({ screen: 'lab', title: 'Laboratório: ' + LABS[k][3], concept: LABS[k][2] }); LABS[k][1](host); };
+  $$('[data-l]', el).forEach(b => b.onclick = () => { fx.tap(); go(b.dataset.l); });
+  go(cur);
+};
+V.missao = (el) => EA.dailyScreen(el, { R, title: 'Treino de hoje, camisa 10', visual: {
+  eq: { href: R + 'lab?l=bal', label: 'Balança da equação' }, pct: { href: R + 'lab?l=pct', label: 'Quadro de 100: porcentagem' }, juros: { href: R + 'algebra?s=a3', label: 'Treino de juros' },
+  fra: { href: R + 'lab?l=piz', label: 'Pizza das frações' }, dec: { href: R + 'lab?l=lin', label: 'Reta dos decimais' }, vol: { href: R + 'lab?l=cub', label: 'Conte os cubinhos' },
+  massa: { href: R + 'geometria?s=g2', label: 'Treino de massa' }, tempo: { href: R + 'lab?l=rel', label: 'Relógio' } } });
 
 V.algebra = (el) => {
   EA.ctx.reset({ screen: 'algebra', title: 'Álgebra', concept: 'equacao' });
@@ -291,7 +486,8 @@ V.algebra = (el) => {
     ${sec('a1', '❓ Termo desconhecido e equação do 1º grau', SRC_DOC, `<p class="lead">O <b>termo desconhecido</b> é o número que procuramos (x). A equação é uma <b>balança equilibrada</b>: o que fizer de um lado, faça do outro.</p>
       <p class="mt-big">x + 7 = 15 → x = 15 − 7 → <b>x = 8</b></p>
       ${ex('3x + 5 = 20', ['Tire 5 dos dois lados: 3x = 15', 'Divida os dois lados por 3: x = 5', 'Confira: 3 × 5 + 5 = 20 ✓'])}
-      <p class="muted" style="font-size:13px">Operação contrária: + ↔ − · × ↔ ÷</p><div class="mt-t" data-k="g_eq" data-l="Treino de equações"></div><div class="mt-qz" data-t="eq"></div>`)}
+      <p class="muted" style="font-size:13px">Operação contrária: + ↔ − · × ↔ ÷</p>
+      <a class="btn btn-dark sm" href="${R}lab?l=bal" style="margin:10px 0">⚖️ Resolver na balança</a><div class="mt-t" data-k="g_eq" data-l="Treino de equações"></div><div class="mt-qz" data-t="eq"></div>`)}
     ${sec('a2', '％ Porcentagem, razão centesimal e fator', SRC_DOC, `<p class="lead"><b>p%</b> = p em cada 100 = razão centesimal <b>p/100</b>.</p>
       <table class="mt-tbl"><thead><tr><th scope="col">%</th><th scope="col">razão centesimal</th><th scope="col">decimal</th></tr></thead><tbody><tr><td>25%</td><td>25/100</td><td>0,25</td></tr><tr><td>7%</td><td>7/100</td><td>0,07</td></tr><tr><td>50%</td><td>50/100</td><td>0,5</td></tr></tbody></table>
       ${ex('20% de 50', ['20% = 20/100 = 0,20', '0,20 × 50 = 10'])}
@@ -301,6 +497,7 @@ V.algebra = (el) => {
     ${sec('a3', '💰 Juros simples', SRC_DOC, `<p class="lead"><b>Capital (C)</b> = valor inicial · <b>Juro (J)</b> = o “aluguel” do dinheiro · <b>Montante (M)</b> = C + J</p>
       <p class="mt-big">J = C × i × t &nbsp;·&nbsp; M = C + J</p>
       ${ex('R$ 1.000 a 2% ao mês por 3 meses', ['Taxa ao mês e tempo em meses: unidades combinam ✓', 'J = 1.000 × 2/100 × 3 = R$ 60', 'M = 1.000 + 60 = R$ 1.060'])}
+      ${warn('💰', 'JURO ≠ MONTANTE', '<b>Juro</b> é só o que foi acrescentado. <b>Montante</b> é o total: capital + juro.')}
       <div class="callout" style="display:block"><p><b>Atenção:</b> taxa ao <b>mês</b> → tempo em <b>meses</b>. Taxa ao <b>ano</b> → tempo em <b>anos</b>. 1 ano = 12 meses.</p></div>
       <div class="mt-t" data-k="g_jur" data-l="Treino de juros"></div><div class="mt-qz" data-t="juros"></div>`)}
   </div>`));
@@ -314,7 +511,8 @@ V.aritmetica = (el) => {
       <tr><td>×</td><td style="text-align:left">Cima × cima, baixo × baixo.</td></tr><tr><td>÷</td><td style="text-align:left">Conserve a 1ª e multiplique pelo inverso da 2ª.</td></tr></tbody></table>
       ${ex('1/2 + 1/3', ['Denominador comum: 6', '1/2 = 3/6 e 1/3 = 2/6', '3/6 + 2/6 = 5/6'])}
       ${ex('3/4 ÷ 1/2', ['Inverso de 1/2 é 2/1', '3/4 × 2/1 = 6/4', 'Simplifique: 6/4 = 3/2'])}
-      ${xara('Nunca some os denominadores: 2/7 + 3/7 = 5/7, e não 5/14.')}
+      ${warn('🚫', 'NÃO SOME OS DENOMINADORES', '2/7 + 3/7 = <b>5/7</b>, e não 5/14. O de baixo diz o tamanho do pedaço: ele não muda.')}
+      <a class="btn btn-dark sm" href="${R}lab?l=piz" style="margin:10px 0">🍕 Ver na pizza</a>
       <div class="mt-t" data-k="g_fra" data-l="Treino de frações"></div><div class="mt-qz" data-t="fra"></div>`)}
     ${sec('r2', '🔢 Números e frações decimais', SRC_DOC, `<table class="mt-tbl"><thead><tr><th scope="col">Casas depois da vírgula</th><th scope="col">Nome</th><th scope="col">Exemplo</th></tr></thead><tbody>
       <tr><td>1</td><td>décimos</td><td>0,3 = 3/10</td></tr><tr><td>2</td><td>centésimos</td><td>0,45 = 45/100</td></tr><tr><td>3</td><td>milésimos</td><td>0,007 = 7/1000</td></tr></tbody></table>
@@ -331,6 +529,8 @@ V.geometria = (el) => {
     ${sec('g1', '🧊 Volume e capacidade', SRC_DOC, `<p class="lead"><b>Paralelepípedo:</b> V = comprimento × largura × altura · <b>Cubo:</b> V = aresta × aresta × aresta</p>
       <svg viewBox="0 0 320 150" width="100%" style="max-width:420px;display:block;margin:8px auto" role="img" aria-label="Paralelepípedo de 5 por 3 por 2 centímetros"><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M40 60 L200 60 L200 130 L40 130 Z"/><path d="M40 60 L90 25 L250 25 L200 60"/><path d="M250 25 L250 95 L200 130"/></g><g font-family="Lexend,Arial" font-size="15" fill="currentColor"><text x="105" y="148">5 cm</text><text x="232" y="88">2 cm</text><text x="256" y="52">3 cm</text></g></svg>
       ${ex('Caixa de 5 cm × 3 cm × 2 cm', ['V = 5 × 3 × 2', 'V = 30 cm³ (unidade cúbica)'])}
+      ${warn('🧊', 'VOLUME É cm³, ÁREA É cm²', 'Volume tem 3 medidas multiplicadas (comprimento × largura × altura).')}
+      <a class="btn btn-dark sm" href="${R}lab?l=cub" style="margin:10px 0">🧊 Contar cubinhos</a>
       <table class="mt-tbl"><caption class="muted" style="font-size:13px">Capacidade × volume</caption><tbody><tr><td>1 L = 1.000 mL</td></tr><tr><td>1 dm³ = 1 L</td></tr><tr><td>1 cm³ = 1 mL</td></tr></tbody></table>
       ${ex('Caixa de 2.000 cm³', ['2.000 cm³ = 2.000 mL', '2.000 mL ÷ 1.000 = 2 L'])}
       <div class="mt-t" data-k="g_vol,g_cap" data-l="Treino de volume e capacidade"></div><div class="mt-qz" data-t="vol"></div>`)}
@@ -340,7 +540,8 @@ V.geometria = (el) => {
       ${ex('2.500 g em kg', ['g → kg: três casas para a esquerda (÷ 1.000)', '2.500 ÷ 1.000 = 2,5 kg'])}
       <div class="mt-t" data-k="g_mas" data-l="Treino de massa"></div><div class="mt-qz" data-t="massa"></div>`)}
     ${sec('g3', '⏱️ Tempo', SRC_DOC, `<table class="mt-tbl"><tbody><tr><td>1 dia = 24 h</td><td>1 h = 60 min</td><td>1 min = 60 s</td></tr></tbody></table>
-      <div class="callout" style="display:block"><p><b>Tempo não é decimal comum.</b> 1 h tem 60 minutos, não 100. Então 1,5 h = 1 h 30 min (e não 1 h 50 min).</p></div>
+      ${warn('⏱️', '1 HORA = 60 MINUTOS, NÃO 100', 'Então 1,5 h = <b>1 h 30 min</b> (e não 1 h 50 min).')}
+      <a class="btn btn-dark sm" href="${R}lab?l=rel" style="margin:10px 0">🕒 Treinar no relógio</a>
       ${ex('135 minutos em horas', ['Quantas vezes 60 cabe em 135? 2 vezes (120)', 'Sobram 135 − 120 = 15', '135 min = 2 h 15 min'])}
       ${xara('Jogo de futebol: 2 tempos de 45 min = 90 min = 1 h 30 min de bola rolando, sem acréscimos.')}
       <div class="mt-t" data-k="g_tem" data-l="Treino de tempo"></div><div class="mt-qz" data-t="tempo"></div>`)}
@@ -371,6 +572,7 @@ V.simulado = (el) => {
   EA.Quiz($('.quiz', el), shuffle(pk), { mode: 'exam' });
 };
 
+CONCEPTS.forEach(c => { if (KW[c.id]) c.kw = KW[c.id]; });
 EA.registerPack({
   id: ID, version: 1, status: 'active',
   owner_profile_ids: ['joao'],
@@ -378,10 +580,10 @@ EA.registerPack({
   education_level: '5º ano do Ensino Fundamental', goal: 'Prova escolar', exam_name: 'Prova de Matemática', exam_date: null,
   color: 'var(--color-brand-primary)', cover: 'img/og.jpg',
   sources: [{ type: 'pdf', name: 'Lista oficial de conteúdos da recuperação final (Matemática)' }, { type: 'notes', name: 'Exemplos e exercícios autorais do EXPLICA AI, contas conferidas por programa' }],
-  common_mistakes: Object.values(ERR).map(e => e.n),
+  common_mistakes: Object.values(ERR).map(e => e.n), errors: ERR, mastery: 'firm',
   tutor_context: 'Caderno de Matemática (5º ano): termo desconhecido e equação do 1º grau; porcentagem, razão centesimal e fator multiplicativo; juros simples (juro e montante); operações com frações; números decimais e frações decimais; volume (cubo e paralelepípedo) e capacidade; unidades de massa; unidades de tempo.',
   topics: TOPICS, badges: BADGES, questions: Q, concepts: CONCEPTS,
-  tabs: [['home', 'book', 'Caderno'], ['algebra', 'facet', 'Álgebra'], ['aritmetica', 'layers', 'Aritmética'], ['geometria', 'compass', 'Geometria'], ['revisao', 'review', 'Revisão']],
+  tabs: [['home', 'book', 'Caderno'], ['algebra', 'facet', 'Álgebra'], ['aritmetica', 'layers', 'Aritmética'], ['geometria', 'compass', 'Geometria'], ['lab', 'bulb', 'Lab']],
   screens: V,
   _test: { GEN, parseNum, same, fstr },
 });

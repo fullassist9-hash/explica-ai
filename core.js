@@ -102,11 +102,15 @@ EA.migrateLegacy = (legacyKey, pid, kid) => {
   const old = LS.get(legacyKey, null), k = stKey(pid, kid);
   if (old && !STORE.getItem(k)) { const { sound, ...rest } = old; LS.set(k, rest); if (sound === false) { EA.settings.sound = false; EA.saveSettings(); } }
 };
+EA.today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/* Domínio firme (opcional, pack.mastery === 'firm'): pergunta só vale inteira quando acertada SEM pista e SEM reteste
+   em 2 dias diferentes; acerto de um dia só (ou com ajuda) vale meio. Atividades valem inteiras. */
+EA.firmValue = (S, id) => { const d = (S.clean || {})[id] || []; return d.length >= 2 ? 1 : (S.correct[id] ? 0.5 : 0); };
 EA.masteryOf = (pack, S) => {
-  const m = {}; let sum = 0, n = 0;
+  const m = {}; let sum = 0, n = 0, firm = pack.mastery === 'firm';
   for (const [k, t] of Object.entries(pack.topics)) {
     const ids = pack.questions.filter(q => q.t === k).map(q => q.id).concat(t.acts || []);
-    const ok = ids.filter(id => S.correct[id] || S.acts[id]).length;
+    const ok = firm ? ids.reduce((a, id) => a + (S.acts[id] ? 1 : EA.firmValue(S, id)), 0) : ids.filter(id => S.correct[id] || S.acts[id]).length;
     m[k] = ids.length ? Math.round(ok / ids.length * 100) : 0; sum += m[k]; n++;
   }
   m.all = n ? Math.round(sum / n) : 0;
@@ -124,6 +128,9 @@ EA.record = (q, ok, choice, how) => {
   // tipo de erro (opcional): a alternativa escolhida pode estar mapeada para um erro pedagógico do caderno (q.e)
   const et = !ok && q.e && choice != null ? q.e[choice] : null;
   if (et) { S.errtypes = S.errtypes || {}; S.errtypes[et] = (S.errtypes[et] || 0) + 1; }
+  S.clean = S.clean || {};
+  if (ok && !(how && (how.hinted || how.retry))) { const d = S.clean[q.id] || []; if (!d.includes(EA.today())) d.push(EA.today()); S.clean[q.id] = d.slice(-4); }
+  else if (!ok) delete S.clean[q.id];
   if (how && ok && (how.hinted || how.retry)) { S.helped = S.helped || {}; S.helped[q.id] = how.hinted ? 'pista' : 'reteste'; }
   else if (how && ok && S.helped) delete S.helped[q.id];
   S.quiz_history.push({ q: q.id, ok, t: Date.now(), ...(et ? { e: et } : {}), ...(how && how.hinted ? { h: 1 } : {}) }); if (S.quiz_history.length > 300) S.quiz_history.shift();
@@ -228,7 +235,7 @@ EA.Quiz = function Quiz(el, qs, opts = {}) {
     const { q } = list[i];
     const o2 = shuffle(q.o);
     el.innerHTML = `<div class="q-card view-enter">
-      <div class="q-meta"><span>${opts.label || (exam ? 'Simulado' : 'Teste rápido')}${list[i].retry ? ' · Reteste' : ''}</span><span>Pergunta ${i + 1} / ${list.length}</span></div>
+      <div class="q-meta"><span>${opts.label || (exam ? 'Simulado' : 'Teste rápido')}${list[i].retry ? ' · Reteste' : list[i].twin ? ' · Parecida' : ''}</span><span>Pergunta ${i + 1} / ${list.length}</span></div>
       <div class="q-bar"><i style="width:${i / list.length * 100}%"></i></div>
       <div style="display:flex;gap:10px;align-items:flex-start"><p class="q-prompt" id="qp${i}" style="flex:1">${q.p}</p>${exam ? '' : sayBtn(q.say || q.p, '', q.say ? (q.lang || 'en') : '')}</div>
       ${!exam && q.h ? `<button class="btn btn-ghost sm q-hint" type="button">💡 Quero uma pista</button><p class="q-hint-t muted" hidden></p>` : ''}
@@ -256,6 +263,13 @@ EA.Quiz = function Quiz(el, qs, opts = {}) {
       mark(rightBtn, 'right', OK, 'Correta');
       if (!list[i].retry) list.splice(Math.min(i + 3, list.length), 0, { q, retry: true });
     }
+    const pk = EA.pack(), et = !ok && q.e ? q.e[b.dataset.o] : null, mini = et && pk && pk.errors ? pk.errors[et] : null;
+    let twin = null;
+    if (mini && !list[i].retry) { // erro vira miniaula + uma parecida logo em seguida
+      const used = new Set(list.map(x => x.q.id));
+      twin = pk.questions.find(x => !used.has(x.id) && x.e && Object.values(x.e).includes(et)) || pk.questions.find(x => !used.has(x.id) && x.c && x.c === q.c);
+      if (twin) list.splice(i + 1, 0, { q: twin, twin: true });
+    }
     EA.record(q, ok, b.dataset.o, { hinted: list[i].hinted, retry: !!list[i].retry });
     const fb = $('.q-fb', el), P = EA.persona(EA.profiles.active());
     fb.innerHTML = ok
@@ -263,6 +277,7 @@ EA.Quiz = function Quiz(el, qs, opts = {}) {
       : `<div class="remind fix"><p class="fix-h">${NO}<span>${P.err} sua resposta foi <b>${esc(b.dataset.o)}</b></span></p>
          <div class="h">${OK} Correta: ${esc(q.o[0])}</div>
          <p class="lembre">Lembre</p><ul>${q.r.map(x => `<li>${x}</li>`).join('')}</ul>
+         ${mini ? `<div class="mini-aula"><p class="eyebrow">Miniaula · ${esc(mini.n)}</p><p>${mini.fix}</p>${twin ? '<p class="muted">A próxima pergunta é parecida, para treinar isso agora.</p>' : ''}</div>` : ''}
          <p class="retest"><i aria-hidden="true"></i>Essa pergunta volta daqui a pouco para você tentar de novo.</p>
          <div class="fix-act">${sayBtn(q.r.join('. '), 'sm')}<button class="ask-inline" data-ask="Por que a resposta certa é: ${esc(q.o[0])}?">${EA.MARK ? EA.MARK(18, 'neg') : ''} Explica pra mim</button></div></div>`;
     fb.insertAdjacentHTML('beforeend', `<button class="btn btn-dark q-next">${i + 1 < list.length ? 'Próxima →' : 'Ver resultado'}</button>`);
@@ -310,6 +325,73 @@ EA.quizBlock = (topics, n = 4) => {
   const due = pool.filter(q => S.wrong[q.id]);
   EA.Quiz($('.quiz', wrap), due.concat(shuffle(pool.filter(q => !S.wrong[q.id]))).slice(0, n));
   return wrap;
+};
+
+/* ============ MISSÃO DO DIA (opcional, sem IA) ============
+   Monta ~20 min: erros pendentes → revisão espaçada (acertou ontem ou com ajuda) → assunto mais fraco ainda não visto.
+   Depois: uma atividade visual do assunto mais fraco e o "Explica de volta". */
+const fxs = () => EA.fx;
+EA.dailyPlan = (pack, S, size = 10) => {
+  const today = EA.today(), Q = pack.questions, m = EA.masteryOf(pack, S);
+  const wrong = Q.filter(q => S.wrong[q.id]).sort((a, b) => S.wrong[a.id] - S.wrong[b.id]).slice(0, 4);
+  const helped = Q.filter(q => S.helped && S.helped[q.id]);
+  const spaced = Q.filter(q => { const d = (S.clean || {})[q.id] || []; return d.length === 1 && d[0] !== today; });
+  const due = shuffle(helped.concat(spaced)).filter(q => !wrong.includes(q)).slice(0, 4);
+  const topics = Object.keys(pack.topics).sort((a, b) => m[a] - m[b]);
+  const weak = topics[0];
+  const taken = new Set(wrong.concat(due).map(q => q.id));
+  let fresh = [];
+  for (const k of topics) { fresh = fresh.concat(shuffle(Q.filter(q => q.t === k && !taken.has(q.id) && !S.correct[q.id]))); if (fresh.length >= size) break; }
+  if (fresh.length < size) fresh = fresh.concat(shuffle(Q.filter(q => !taken.has(q.id) && !fresh.includes(q))));
+  const items = wrong.concat(due, fresh).slice(0, size);
+  return { items, wrong: wrong.length, due: due.length, fresh: items.length - wrong.length - due.length, weak };
+};
+EA.streak = (S) => { const ds = Object.keys(S.daily || {}).filter(k => S.daily[k].quiz).sort(); let n = 0; const d = new Date();
+  for (;;) { const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (ds.includes(k)) { n++; d.setDate(d.getDate() - 1); } else if (n === 0 && k === EA.today()) { d.setDate(d.getDate() - 1); } else break; }
+  return n; };
+EA.dailyCard = (R) => { const S = EA.state(), dd = (S.daily || {})[EA.today()] || {}, st = EA.streak(S), done = dd.quiz && dd.explain;
+  return `<a class="daily-card ${done ? 'done' : ''}" href="${R}missao"><span class="dc-ico" aria-hidden="true">${done ? '✅' : '⚡'}</span>
+    <span><b>Missão do dia · 20 min</b><small>${done ? 'Feita hoje. Volte amanhã para firmar o que aprendeu.' : dd.quiz ? 'Falta só o Explica de volta.' : 'Erros de antes + revisão + um assunto novo.'}</small></span>
+    <span class="dc-streak" aria-label="${st} dia(s) seguidos">🔥 ${st}</span></a>`; };
+/* Explica de volta sem IA: o aluno explica com as próprias palavras; o app compara com as palavras-chave do conceito,
+   mostra a explicação-modelo e o aluno se autoavalia. Nada sai do aparelho. */
+EA.explainBack = (el, concept, onDone) => {
+  const kw = concept.kw || [];
+  el.innerHTML = `<div class="xb"><p class="eyebrow">Explica de volta</p><p class="xb-q">Explique com as suas palavras: <b>${esc(concept.n)}</b></p>
+    <p class="muted" style="font-size:13px">Escreva como se fosse ensinar um colega. Ninguém dá nota; fica só neste aparelho.</p>
+    <textarea class="xb-in" rows="3" aria-label="Sua explicação"></textarea>
+    <button class="btn btn-primary sm xb-ok" type="button">Comparar com a explicação</button><div class="xb-fb" aria-live="polite"></div></div>`;
+  $('.xb-ok', el).onclick = () => {
+    const v = $('.xb-in', el).value.trim(), nv = norm(v);
+    if (v.split(/\s+/).length < 4) { $('.xb-fb', el).innerHTML = '<p class="muted">Escreva pelo menos uma frase (4 palavras ou mais).</p>'; return; }
+    const hit = kw.filter(k => k.split('|').some(a => nv.includes(norm(a)))), miss = kw.filter(k => !hit.includes(k));
+    $('.xb-fb', el).innerHTML = `<div class="callout" style="display:block;margin-top:10px">
+      ${kw.length ? `<p><b>Palavras importantes que você usou:</b> ${hit.length ? hit.map(k => esc(k.split('|')[0])).join(', ') : 'nenhuma ainda'}</p>${miss.length ? `<p><b>Faltou falar de:</b> ${miss.map(k => esc(k.split('|')[0])).join(', ')}</p>` : '<p>Você citou todas as ideias principais. 👏</p>'}` : ''}
+      <p class="eyebrow" style="margin-top:8px">Explicação do caderno</p><p>${concept.s}</p>${concept.ex ? `<p class="muted">${concept.ex}</p>` : ''}
+      <p style="margin-top:10px"><b>Comparando, como foi?</b></p><div class="btn-row" style="margin-top:6px"><button class="btn btn-ghost sm" data-x="bem" type="button">Expliquei bem</button><button class="btn btn-ghost sm" data-x="faltou" type="button">Faltou algo</button></div></div>`;
+    $$('[data-x]', el).forEach(bb => bb.onclick = () => { const S = EA.state(); S.explain = S.explain || []; S.explain.push({ c: concept.id, t: Date.now(), self: bb.dataset.x, kw: hit.length + '/' + kw.length }); if (S.explain.length > 60) S.explain.shift(); EA.save(); fxs().ok();
+      $('.xb-fb', el).insertAdjacentHTML('beforeend', `<p class="muted" style="margin-top:8px">${bb.dataset.x === 'bem' ? 'Ótimo. Explicar é o jeito mais forte de fixar.' : 'Tudo bem. Releia a explicação acima e tente de novo amanhã.'}</p>`); $$('[data-x]', el).forEach(x => x.disabled = true); onDone && onDone(); });
+  };
+};
+EA.dailyScreen = (el, cfg) => {
+  const pack = EA.pack(), S = EA.state(), plan = EA.dailyPlan(pack, S), today = EA.today();
+  S.daily = S.daily || {}; const dd = S.daily[today] = S.daily[today] || {};
+  const wt = pack.topics[plan.weak], vis = cfg.visual && cfg.visual[plan.weak];
+  const cpool = pack.concepts.filter(c => c.t === plan.weak && c.kw); const concept = (cpool.length ? cpool : pack.concepts.filter(c => c.kw))[new Date().getDate() % Math.max(1, (cpool.length ? cpool : pack.concepts.filter(c => c.kw)).length)];
+  EA.ctx.reset({ screen: 'missao', title: 'Missão do dia', concept: concept ? concept.id : null });
+  el.append(h(`<div><p class="eyebrow">⚡ Missão do dia · cerca de 20 min</p><h1 class="screen-title">${cfg.title || 'Treino de hoje'}</h1>
+    <p class="lead">${plan.wrong ? `${plan.wrong} erro(s) de antes, ` : ''}${plan.due ? `${plan.due} para firmar, ` : ''}${plan.fresh} nova(s). Assunto mais fraco agora: <b>${esc(wt.name)}</b>.</p>
+    <ol class="dm-steps"><li class="${dd.quiz ? 'ok' : ''}"><b>1.</b> Perguntas (10)</li><li class="${dd.visual ? 'ok' : ''}"><b>2.</b> Atividade visual</li><li class="${dd.explain ? 'ok' : ''}"><b>3.</b> Explica de volta</li></ol>
+    <div class="quiz"></div><div class="dm-next"></div></div>`));
+  const next = $('.dm-next', el);
+  const step2 = () => { next.innerHTML = `<section class="section"><div class="section-h"><h2>2. Atividade visual</h2></div>
+      <a class="btn btn-dark" data-v="1" href="${vis ? vis.href : cfg.R + wt.route}">${EA.icon('play', 20)} ${esc(vis ? vis.label : 'Abrir ' + wt.name)}</a>
+      <p class="muted" style="margin-top:6px;font-size:13px">Depois volte aqui para o passo 3.</p></section><section class="section"><div class="section-h"><h2>3. Explica de volta</h2></div><div class="xbh"></div></section>`;
+    $('[data-v]', next).onclick = () => { dd.visual = 1; EA.save(); };
+    if (concept) EA.explainBack($('.xbh', next), concept, () => { dd.explain = 1; EA.save(); if (dd.quiz) { fxs().done(); toast('⚡ Missão do dia completa!'); } });
+  };
+  if (dd.quiz) { $('.quiz', el).innerHTML = '<p class="callout" style="display:block">✅ As perguntas de hoje já foram feitas. Siga para os passos 2 e 3, ou refaça a revisão.</p>'; step2(); }
+  else EA.Quiz($('.quiz', el), plan.items, { label: 'Missão do dia', onDone: () => { dd.quiz = 1; EA.save(); step2(); next.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
 };
 
 /* ============ CONTEXTO DE TELA ============
