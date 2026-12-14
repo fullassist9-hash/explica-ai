@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="t d">
+<title id="t">City map</title>
+<desc id="d">Mapa autoral do EXPLICA AI. Você está na estrela, embaixo, olhando para cima (para a Main Street). À sua esquerda: Bank; mais longe à esquerda: Post office. À sua direita: Supermarket; mais longe à direita: Cinema. Depois de atravessar a Main Street: à esquerda School e, no fim, Park; à direita Hospital e, no fim, Library.</desc>
+<rect width="960" height="640" fill="#EEF2F7"/>
+<rect x="0" y="270" width="960" height="80" fill="#9AA4B2"/>
+<rect x="430" y="0" width="100" height="640" fill="#9AA4B2"/>
+<g stroke="#FFFFFF" stroke-width="5" stroke-dasharray="26 22"><line x1="0" y1="310" x2="960" y2="310"/><line x1="480" y1="0" x2="480" y2="640"/></g>
+<text x="40" y="320" font-family="Lexend,Arial,sans-serif" font-size="24" font-weight="700" fill="#0B101B">MAIN STREET</text>
+<text x="0" y="0" transform="translate(498 250) rotate(-90)" font-family="Lexend,Arial,sans-serif" font-size="22" font-weight="700" fill="#0B101B">PARK ROAD</text>
+<g font-family="Lexend,Arial,sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#0B101B">
+<rect x="20" y="70" width="190" height="180" rx="18" fill="#BFE3C5" stroke="#1F8A5B" stroke-width="4"/><text x="115" y="170">Park</text>
+<rect x="230" y="70" width="180" height="180" rx="18" fill="#FFE7A8" stroke="#B7791F" stroke-width="4"/><text x="320" y="170">School</text>
+<rect x="550" y="70" width="180" height="180" rx="18" fill="#FAD4D4" stroke="#C53030" stroke-width="4"/><text x="640" y="170">Hospital</text>
+<rect x="750" y="70" width="190" height="180" rx="18" fill="#D6E4FF" stroke="#2B5BD7" stroke-width="4"/><text x="845" y="170">Library</text>
+<rect x="20" y="380" width="190" height="180" rx="18" fill="#E9D8FD" stroke="#6B46C1" stroke-width="4"/><text x="115" y="465">Post</text><text x="115" y="500">office</text>
+<rect x="230" y="380" width="180" height="180" rx="18" fill="#C6F6D5" stroke="#2F855A" stroke-width="4"/><text x="320" y="480">Bank</text>
+<rect x="550" y="380" width="180" height="180" rx="18" fill="#FEEBC8" stroke="#C05621" stroke-width="4"/><text x="640" y="465">Super-</text><text x="640" y="500">market</text>
+<rect x="750" y="380" width="190" height="180" rx="18" fill="#E2E8F0" stroke="#4A5568" stroke-width="4"/><text x="845" y="480">Cinema</text>
+</g>
+<polygon points="480,560 492,592 526,592 499,612 509,640 480,622 451,640 461,612 434,592 468,592" fill="#E53E3E" stroke="#FFFFFF" stroke-width="3"/>
+<g font-family="Lexend,Arial,sans-serif" font-size="20" font-weight="700" fill="#0B101B"><text x="540" y="625">You are here</text></g>
+<path d="M480 548 L480 470" stroke="#E53E3E" stroke-width="6" stroke-linecap="round"/><polygon points="466,476 480,448 494,476" fill="#E53E3E"/>
+</svg>
