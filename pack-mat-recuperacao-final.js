@@ -1,8 +1,8 @@
 /* CADERNO: Matemática — Recuperação Final (percurso "Missão Camisa 10", tutor Xará)
    Content Pack mat-recuperacao-final-v1 · mesmo motor do EXPLICA AI (core.js / app.js / tutor.js).
-   ESCOPO: lista oficial de conteúdos da escola — Álgebra, Aritmética e Geometria.
+   ESCOPO: lista oficial de conteúdos da recuperação — Álgebra, Aritmética e Geometria.
    EXEMPLOS E EXERCÍCIOS: autorais do EXPLICA AI (não são do livro). Contas conferidas por programa (frações exatas).
-   Não tem relação com o caderno de Função Quadrática (outro perfil). Sem escola, turma ou horário no bundle. */
+   Não tem relação com o caderno de Função Quadrática (outro perfil). Sem dados pessoais no bundle. */
 (() => {
 'use strict';
 const { $, $$, h, shuffle, fx, say, sayBtn, toast, esc } = EA;
@@ -102,7 +102,7 @@ const Q = [
   { id: 'f3', t: 'fra', p: '3/4 − 1/2 = ?', o: ['1/4', '2/2', '2/4', '1/2'], e: { '2/2': 'den' }, h: '1/2 = 2/4.', r: ['3/4 − 2/4 = 1/4'] },
   { id: 'f4', t: 'fra', p: '2/3 × 3/5 = ?', o: ['2/5', '5/8', '6/8', '10/9'], h: 'Multiplicação: numerador × numerador e denominador × denominador.', r: ['2/3 × 3/5 = 6/15 = 2/5'] },
   { id: 'f5', t: 'fra', p: '3/4 ÷ 1/2 = ?', o: ['3/2', '3/8', '4/6', '2/3'], e: { '3/8': 'div' }, h: 'Divisão: conserve a primeira e multiplique pelo inverso da segunda.', r: ['3/4 ÷ 1/2 = 3/4 × 2/1 = 6/4 = 3/2'] },
-  { id: 'f6', t: 'fra', p: 'Um time jogou 1/4 do campeonato no 1º turno e 2/4 no 2º. Que fração já jogou?', o: ['3/4', '3/8', '2/4', '1/2'], e: { '3/8': 'den' }, r: ['1/4 + 2/4 = 3/4'] },
+  { id: 'f6', t: 'fra', p: 'Ana comeu 1/4 da pizza e depois mais 2/4. Que fração da pizza ela comeu?', o: ['3/4', '3/8', '2/4', '1/2'], e: { '3/8': 'den' }, r: ['1/4 + 2/4 = 3/4'] },
   { id: 'f7', t: 'fra', p: '5 × 2/3 = ?', o: ['10/3', '10/15', '7/3', '5/6'], h: '5 = 5/1.', r: ['5/1 × 2/3 = 10/3'] },
   // aritmética — decimais
   { id: 'd1', t: 'dec', p: '0,3 em fração decimal é…', o: ['3/10', '3/100', '30/10', '1/3'], e: { '3/100': 'dfr', '1/3': 'dfr' }, h: 'Uma casa depois da vírgula = décimos.', r: ['0,3 = três décimos = 3/10'] },
@@ -117,7 +117,7 @@ const Q = [
   { id: 'v1', t: 'vol', p: 'Volume de um paralelepípedo com 5 cm × 3 cm × 2 cm:', o: ['30 cm³', '10 cm³', '30 cm²', '15 cm³'], e: { '10 cm³': 'vol', '30 cm²': 'vol' }, h: 'comprimento × largura × altura.', r: ['V = 5 × 3 × 2 = 30 cm³', 'Volume usa unidade cúbica: cm³.'] },
   { id: 'v2', t: 'vol', p: 'Volume de um cubo de aresta 4 cm:', o: ['64 cm³', '12 cm³', '16 cm³', '48 cm³'], e: { '12 cm³': 'vol', '16 cm³': 'vol' }, h: 'aresta × aresta × aresta.', r: ['V = 4 × 4 × 4 = 64 cm³'] },
   { id: 'v3', t: 'vol', p: '1 litro é igual a…', o: ['1.000 mL', '100 mL', '10 mL', '1.000 L'], e: { '100 mL': 'cap' }, r: ['1 L = 1.000 mL'] },
-  { id: 'v4', t: 'vol', p: '1 dm³ cabe quanto?', o: ['1 L', '1 mL', '10 L', '100 mL'], e: { '1 mL': 'cap' }, r: ['1 dm³ = 1 L', '1 cm³ = 1 mL'] },
+  { id: 'v4', t: 'vol', p: '1 dm³ equivale a quantos litros?', o: ['1 L', '1 mL', '10 L', '100 mL'], e: { '1 mL': 'cap' }, r: ['1 dm³ = 1 L', '1 cm³ = 1 mL'] },
   { id: 'v5', t: 'vol', p: 'Uma caixa tem volume de 2.000 cm³. Quantos litros cabem nela?', o: ['2 L', '20 L', '200 L', '0,2 L'], e: { '20 L': 'cap', '200 L': 'cap' }, h: '1.000 cm³ = 1 L.', r: ['2.000 cm³ = 2.000 mL = 2 L'] },
   { id: 'v6', t: 'vol', p: 'Uma garrafa de 1,5 L tem quantos mL?', o: ['1.500 mL', '150 mL', '15 mL', '1.005 mL'], e: { '150 mL': 'cap' }, r: ['1,5 × 1.000 = 1.500 mL'] },
   { id: 'v7', t: 'vol', p: 'Qual é unidade de CAPACIDADE?', o: ['litro (L)', 'metro (m)', 'grama (g)', 'hora (h)'], r: ['Capacidade: litro e mililitro.', 'Massa: grama · comprimento: metro · tempo: hora.'] },
@@ -144,11 +144,11 @@ Q.forEach(q => { q.c = QC[q.id]; });
 
 const CONCEPTS = [
   { id: 'termo', t: 'eq', n: 'Termo desconhecido', a: ['termo desconhecido', 'incognita', 'x', 'letra'], s: 'É o número que a gente ainda não sabe. Representamos com uma letra, quase sempre x.', d: 'O termo desconhecido (incógnita) é o valor procurado numa equação, representado por uma letra.', ex: 'Em x + 5 = 9, o termo desconhecido é x, e x = 4.', sum: 'x = o número que procuramos.' },
-  { id: 'equacao', t: 'eq', n: 'Equação do 1º grau', a: ['equacao', 'equacao do primeiro grau', 'resolver equacao', 'isolar'], s: 'Equação é uma igualdade com um termo desconhecido. Para resolver, deixe o x sozinho fazendo a operação contrária dos dois lados.', d: 'Equação do 1º grau: o x aparece sem expoente. Resolve-se isolando x com operações inversas, aplicadas aos dois membros da igualdade.', ex: '3x + 5 = 20 → 3x = 15 → x = 5. Confira: 3 · 5 + 5 = 20.', sum: 'Operação contrária dos dois lados.', vis: { route: 'algebra', label: 'Ver a balança' },
+  { id: 'equacao', t: 'eq', n: 'Equação do 1º grau', a: ['equacao', 'equacao do primeiro grau', 'resolver equacao', 'isolar'], s: 'Equação é uma igualdade com um termo desconhecido. Para resolver, deixe o x sozinho fazendo a operação contrária dos dois lados.', d: 'Na equação do 1º grau o x aparece sozinho (sem ser x²). Para resolver, faça a mesma conta dos dois lados do = até o x ficar sozinho.', ex: '3x + 5 = 20 → 3x = 15 → x = 5. Confira: 3 · 5 + 5 = 20.', sum: 'Operação contrária dos dois lados.', vis: { route: 'algebra', label: 'Ver a balança' },
     m: [{ k: ['somar', 'soma'], r: 'Se o número está somando, ele passa subtraindo (você tira dos dois lados).' }] },
   { id: 'porcentagem', t: 'pct', n: 'Porcentagem', a: ['porcentagem', 'por cento', '%'], s: 'p% quer dizer p em cada 100. p% de N = p ÷ 100 × N.', d: 'Porcentagem é uma razão de denominador 100. Para calcular p% de N, multiplique N por p/100.', ex: '20% de 50 = 0,20 × 50 = 10.', sum: 'p% de N = p/100 × N.' },
   { id: 'centesimal', t: 'pct', n: 'Razão centesimal', a: ['razao centesimal', 'centesimal'], s: 'Razão centesimal é uma fração com denominador 100: 35% = 35/100 = 0,35.', d: 'Toda porcentagem pode ser escrita como razão centesimal (p/100) ou como número decimal.', ex: '7% = 7/100 = 0,07.', sum: 'p% = p/100.' },
-  { id: 'fator', t: 'pct', n: 'Fator multiplicativo', a: ['fator', 'aumento', 'desconto', 'fator multiplicativo'], s: 'Aumento de p%: multiplique por (1 + p/100). Desconto de p%: multiplique por (1 − p/100).', d: 'O fator multiplicativo transforma o valor inicial no valor final em uma conta só.', ex: 'Desconto de 15% em R$ 200: 200 × 0,85 = R$ 170.', sum: 'aumento × 1,p · desconto × (1 − p).' },
+  { id: 'fator', t: 'pct', n: 'Fator multiplicativo', a: ['fator', 'aumento', 'desconto', 'fator multiplicativo'], s: 'Aumento de p%: multiplique por (1 + p/100). Desconto de p%: multiplique por (1 − p/100).', d: 'O fator multiplicativo transforma o valor inicial no valor final em uma conta só.', ex: 'Desconto de 15% em R$ 200: 200 × 0,85 = R$ 170.', sum: 'aumento: × (1 + p/100) · desconto: × (1 − p/100). Ex.: +10% → × 1,10 · −15% → × 0,85.' },
   { id: 'juros', t: 'juros', n: 'Juros simples', a: ['juros', 'juro', 'montante', 'capital', 'taxa'], s: 'Juro J = C × i × t. Montante M = C + J. Taxa e tempo na mesma unidade.', d: 'No regime de juros simples, o juro de cada período é sempre calculado sobre o capital inicial: J = C · i · t, com i em forma decimal e t na mesma unidade da taxa.', ex: 'R$ 1.000 a 2% ao mês por 3 meses: J = 60; M = 1.060.', sum: 'J = C·i·t · M = C + J.',
     m: [{ k: ['ano', 'meses'], r: 'Taxa ao mês → tempo em meses. Taxa ao ano → tempo em anos.' }] },
   { id: 'fracao-soma', t: 'fra', n: 'Adição e subtração de frações', a: ['somar fracao', 'soma de fracoes', 'subtracao de fracoes', 'mmc', 'denominador'], s: 'Com denominadores iguais, some (ou subtraia) só os numeradores. Com diferentes, deixe os denominadores iguais primeiro.', d: 'Adição e subtração exigem frações equivalentes com o mesmo denominador; o denominador comum não se soma.', ex: '1/2 + 1/3 = 3/6 + 2/6 = 5/6.', sum: 'Iguala o de baixo, soma o de cima.',
@@ -157,10 +157,10 @@ const CONCEPTS = [
   { id: 'fracao-div', t: 'fra', n: 'Divisão de frações', a: ['dividir fracao', 'divisao de fracoes', 'inverso'], s: 'Conserve a primeira e multiplique pelo inverso da segunda.', d: 'a/b ÷ c/d = a/b × d/c.', ex: '3/4 ÷ 1/2 = 3/4 × 2/1 = 3/2.', sum: 'vira a segunda e multiplica.' },
   { id: 'dec-fracao', t: 'dec', n: 'Decimal ↔ fração decimal', a: ['fracao decimal', 'decimo', 'centesimo', 'milesimo'], s: 'Uma casa depois da vírgula = décimos (/10). Duas = centésimos (/100). Três = milésimos (/1000).', d: 'Fração decimal tem denominador 10, 100, 1000…; o número de zeros é o número de casas decimais.', ex: '0,45 = 45/100 · 7/1000 = 0,007.', sum: 'casas decimais = zeros do denominador.' },
   { id: 'dec-ops', t: 'dec', n: 'Operações com decimais', a: ['decimal', 'decimais', 'virgula', 'somar decimal', 'multiplicar decimal', 'dividir decimal'], s: 'Somar e subtrair: vírgula embaixo de vírgula. Multiplicar: conte as casas decimais. Dividir: confira multiplicando.', d: 'Na adição e subtração alinham-se as vírgulas; na multiplicação, o produto tem tantas casas quanto a soma das casas dos fatores.', ex: '0,4 × 0,2 = 0,08.', sum: 'vírgula com vírgula · conte as casas.' },
-  { id: 'volume', t: 'vol', n: 'Volume (cubo e paralelepípedo)', a: ['volume', 'cubo', 'paralelepipedo', 'cm3', 'aresta'], s: 'Volume do paralelepípedo = comprimento × largura × altura. Cubo = aresta × aresta × aresta. Unidade cúbica: cm³.', d: 'O volume mede o espaço ocupado; para prismas retos retangulares, V = a · b · c.', ex: 'Cubo de aresta 4 cm: 64 cm³.', sum: 'c × l × a.' },
+  { id: 'volume', t: 'vol', n: 'Volume (cubo e paralelepípedo)', a: ['volume', 'cubo', 'paralelepipedo', 'cm3', 'aresta'], s: 'Volume do paralelepípedo = comprimento × largura × altura. Cubo = aresta × aresta × aresta. Unidade cúbica: cm³.', d: 'O volume mede o espaço que cabe dentro. Em caixas retangulares: comprimento × largura × altura.', ex: 'Cubo de aresta 4 cm: 64 cm³.', sum: 'c × l × a.' },
   { id: 'capacidade', t: 'vol', n: 'Capacidade e volume', a: ['capacidade', 'litro', 'mililitro', 'ml', 'dm3'], s: '1 L = 1.000 mL. 1 dm³ = 1 L. 1 cm³ = 1 mL.', d: 'Capacidade mede quanto cabe num recipiente; relaciona-se ao volume por 1 dm³ = 1 L.', ex: '2.000 cm³ = 2 L.', sum: '1 L = 1 dm³ = 1.000 cm³.' },
   { id: 'massa', t: 'massa', n: 'Massa', a: ['massa', 'grama', 'quilo', 'kg', 'mg', 'peso'], s: 'Unidade base: grama (g). kg, hg, dag são maiores; dg, cg, mg são menores. Cada passo vale × 10.', d: 'Múltiplos do grama: kg (1.000 g), hg (100 g), dag (10 g). Submúltiplos: dg, cg, mg.', ex: '2.500 g = 2,5 kg.', sum: '1 kg = 1.000 g · 1 g = 1.000 mg.' },
-  { id: 'tempo', t: 'tempo', n: 'Medidas de tempo', a: ['tempo', 'hora', 'minuto', 'segundo', 'dia'], s: '1 h = 60 min. 1 min = 60 s. 1 dia = 24 h. Tempo não é decimal: 1,5 h = 1 h 30 min.', d: 'O sistema de tempo é sexagesimal (base 60) para horas, minutos e segundos.', ex: '135 min = 2 h 15 min.', sum: '× 60 ou ÷ 60, não × 100.',
+  { id: 'tempo', t: 'tempo', n: 'Medidas de tempo', a: ['tempo', 'hora', 'minuto', 'segundo', 'dia'], s: '1 h = 60 min. 1 min = 60 s. 1 dia = 24 h. Tempo não é decimal: 1,5 h = 1 h 30 min.', d: 'O tempo conta de 60 em 60: 60 segundos fazem 1 minuto e 60 minutos fazem 1 hora.', ex: '135 min = 2 h 15 min.', sum: '× 60 ou ÷ 60, não × 100.',
     m: [{ k: ['100'], r: '1 hora tem 60 minutos, não 100.' }] },
 ];
 
@@ -168,20 +168,20 @@ const CONCEPTS = [
 const GEN = {
   g_eq: () => { const x = R_(2, 12), a = R_(2, 6), b = R_(1, 15), c = a * x + b; return { p: `Resolva: ${a}x + ${b} = ${c}. Quanto vale x?`, ans: [F(x)], steps: [`${a}x = ${c} − ${b} = ${c - b}`, `x = ${c - b} ÷ ${a} = ${x}`, `Confira: ${a} × ${x} + ${b} = ${c} ✓`] }; },
   g_pct: () => { const p = pick([10, 20, 25, 50, 5, 15, 30]), n = pick([40, 60, 80, 120, 200, 300]), v = F(p * n, 100); return { p: `Quanto é ${p}% de ${n}?`, ans: [v], steps: [`${p}% = ${p}/100`, `${p}/100 × ${n} = ${br(v[0] / v[1])}`] }; },
-  g_fat: () => { const up = Math.random() < .5, p = pick([10, 20, 25, 5, 15]), n = pick([80, 100, 120, 200, 240]); const f = F(100 + (up ? p : -p), 100), v = fmul(F(n), f);
+  g_fat: () => { const up = Math.random() < .5, p = pick([10, 20, 25, 50]), n = pick([40, 60, 80, 100, 200]); const f = F(100 + (up ? p : -p), 100), v = fmul(F(n), f);
     return { p: `Um produto de R$ ${n},00 vai ter ${up ? 'AUMENTO' : 'DESCONTO'} de ${p}%. Qual é o novo preço (em reais)?`, ans: [v], unit: 'R$', steps: [`Fator: ${up ? '1 + ' : '1 − '}${p}/100 = ${br(f[0] / f[1])}`, `${n} × ${br(f[0] / f[1])} = ${br(v[0] / v[1])}`] }; },
-  g_jur: () => { const C = pick([500, 800, 1000, 1200, 2000]), i = pick([1, 2, 3, 5]), t = R_(2, 6), J = F(C * i * t, 100), M = fadd(F(C), J);
+  g_jur: () => { const C = pick([100, 200, 300, 500, 1000]), i = pick([1, 2, 3, 5]), t = R_(2, 4), J = F(C * i * t, 100), M = fadd(F(C), J);
     return { p: `Capital de R$ ${C},00, taxa de ${i}% ao mês, por ${t} meses (juros simples).`, labels: ['Juro (R$)', 'Montante (R$)'], ans: [J, M], steps: [`Taxa ao mês e tempo em meses ✓`, `J = ${C} × ${i}/100 × ${t} = ${br(J[0] / J[1])}`, `M = ${C} + ${br(J[0] / J[1])} = ${br(M[0] / M[1])}`] }; },
   g_fra: () => { const op = pick(['+', '−', '×', '÷']), a = F(R_(1, 5), pick([2, 3, 4, 5, 6])), b = F(R_(1, 5), pick([2, 3, 4, 6]));
     const v = op === '+' ? fadd(a, b) : op === '−' ? (a[0] * b[1] >= b[0] * a[1] ? fsub(a, b) : fsub(b, a)) : op === '×' ? fmul(a, b) : fdiv(a, b);
     const [x, y] = op === '−' && a[0] * b[1] < b[0] * a[1] ? [b, a] : [a, b];
-    const st = op === '÷' ? [`${fstr(x)} ÷ ${fstr(y)} = ${fstr(x)} × ${y[1]}/${y[0]}`, `= ${fstr(v)} (simplificada)`] : op === '×' ? [`(${x[0]}×${y[0]})/(${x[1]}×${y[1]})`, `= ${fstr(v)} (simplificada)`] : [`Denominador comum: ${x[1] * y[1] / gcd(x[1], y[1])}`, `Resultado: ${fstr(v)} (simplificada)`];
+    const st = op === '÷' ? [`${fstr(x)} ÷ ${fstr(y)} = ${fstr(x)} × ${y[1]}/${y[0]}`, `= ${fstr(v)} (simplificada)`] : op === '×' ? [`(${x[0]}×${y[0]})/(${x[1]}×${y[1]})`, `= ${fstr(v)} (simplificada)`] : (() => { const m = x[1] * y[1] / gcd(x[1], y[1]); return [`Denominador comum (primeiro número na tabuada de ${x[1]} e de ${y[1]}): ${m}`, `${fstr(x)} = ${x[0] * m / x[1]}/${m} e ${fstr(y)} = ${y[0] * m / y[1]}/${m}`, `${x[0] * m / x[1]} ${op} ${y[0] * m / y[1]} = ${op === '+' ? x[0] * m / x[1] + y[0] * m / y[1] : x[0] * m / x[1] - y[0] * m / y[1]} → ${fstr(v)} (simplificada)`]; })();
     return { p: `Calcule: ${fstr(x)} ${op} ${fstr(y)} (responda como fração, ex.: 5/6)`, ans: [v], frac: true, steps: st }; },
-  g_dfr: () => { const toF = Math.random() < .5, k = pick([1, 2, 3]), n = R_(1, Math.pow(10, k) - 1), d = Math.pow(10, k);
-    return toF ? { p: `Escreva ${br(n / d)} como fração decimal (ex.: 45/100).`, ans: [F(n, d)], frac: true, steps: [`${k} casa(s) decimal(is) → denominador ${d}`, `${br(n / d)} = ${n}/${d}`] }
+  g_dfr: () => { const toF = Math.random() < .5, k = pick([1, 2, 3]), d = Math.pow(10, k); let n = R_(1, d - 1); while (n % 10 === 0) n = R_(1, d - 1);
+    return toF ? { p: `Escreva ${br(n / d)} como fração decimal (ex.: 45/100).`, ans: [F(n, d)], frac: true, keep: `${n}/${d}`, steps: [`${k} casa(s) decimal(is) → denominador ${d}`, `${br(n / d)} = ${n}/${d}`] }
       : { p: `Escreva ${n}/${d} como número decimal.`, ans: [F(n, d)], steps: [`/${d} → ${k} casa(s) depois da vírgula`, `${n}/${d} = ${br(n / d)}`] }; },
   g_dop: () => { const op = pick(['+', '−', '×', '÷']); let a, b, v;
-    if (op === '÷') { b = R_(2, 6); v = F(R_(11, 99), 10); a = fmul(v, F(b)); b = F(b); } else { a = F(R_(11, 999), pick([10, 100])); b = F(R_(1, 99), pick([10, 100])); if (op === '−' && a[0] * b[1] < b[0] * a[1]) [a, b] = [b, a]; v = op === '+' ? fadd(a, b) : op === '−' ? fsub(a, b) : fmul(a, b); }
+    if (op === '÷') { b = R_(2, 6); v = F(R_(11, 99), 10); a = fmul(v, F(b)); b = F(b); } else if (op === '×') { a = F(R_(2, 9), 10); b = F(R_(2, 9)); if (Math.random() < .5) b = F(R_(2, 9), 10); v = fmul(a, b); } else { a = F(R_(11, 999), pick([10, 100])); b = F(R_(1, 99), pick([10, 100])); if (op === '−' && a[0] * b[1] < b[0] * a[1]) [a, b] = [b, a]; v = op === '+' ? fadd(a, b) : op === '−' ? fsub(a, b) : fmul(a, b); }
     const d = (f) => br(f[0] / f[1]);
     return { p: `Calcule: ${d(a)} ${op} ${d(b)}`, ans: [v], steps: [op === '×' ? 'Multiplique sem vírgula e conte as casas decimais.' : op === '÷' ? 'Divida e confira multiplicando.' : 'Vírgula embaixo de vírgula.', `${d(a)} ${op} ${d(b)} = ${d(v)}`] }; },
   g_vol: () => { if (Math.random() < .4) { const a = R_(2, 9); return { p: `Volume de um cubo de aresta ${a} cm (em cm³):`, ans: [F(a * a * a)], unit: 'cm³', steps: [`V = ${a} × ${a} × ${a} = ${a * a * a} cm³`] }; }
@@ -221,14 +221,14 @@ function Trainer(el, keys, label) {
       const vals = ins.map(x => parseNum(x.value));
       if (vals.some(v => !v)) { fb.innerHTML = '<div class="callout" style="display:block">Escreva um número (pode usar vírgula ou fração, como 5/6).</div>'; return; }
       const okAll = vals.every((v, i) => same(v, item.ans[i]));
-      const notSimpl = item.frac && okAll && vals.some((v, i) => { const raw = ins[i].value.trim().match(/^(-?\d+)\/(\d+)$/); return raw && gcd(+raw[1], +raw[2]) > 1; });
+      const notSimpl = item.frac && !item.keep && okAll && vals.some((v, i) => { const raw = ins[i].value.trim().match(/^(-?\d+)\/(\d+)$/); return raw && gcd(+raw[1], +raw[2]) > 1; });
       if (okAll) {
         fx.ok(); done++; per[key] = (per[key] || 0) + 1; if (per[key] >= 3) EA.act(key, '✓ Treino concluído');
         fb.innerHTML = `<div class="remind good"><div class="h">✓ Certo!${notSimpl ? ` Dá para simplificar: ${fstr(item.ans[0])}.` : ''}</div>${steps()}<button class="btn btn-dark sm" data-a="nx" type="button">Próxima conta →</button></div>`;
         $('[data-a="nx"]', fb).onclick = next;
       } else {
         tries++; fx.err();
-        fb.innerHTML = `<div class="remind fix"><p class="fix-h"><span>Ainda não. ${tries === 1 ? 'Confira a conta e tente de novo, ou peça uma pista.' : 'Veja a resolução:'}</span></p>${tries >= 2 ? steps() + `<p>Resposta: <b>${item.ans.map(a => (item.frac ? fstr(a) : br(a[0] / a[1]))).join(' e ')}</b></p><button class="btn btn-dark sm" data-a="nx" type="button">Outra conta</button>` : ''}</div>`;
+        fb.innerHTML = `<div class="remind fix"><p class="fix-h"><span>Ainda não. ${tries === 1 ? 'Confira a conta e tente de novo, ou peça uma pista.' : 'Veja a resolução:'}</span></p>${tries >= 2 ? steps() + `<p>Resposta: <b>${(item.keep ? [item.keep] : item.ans.map(a => (item.frac ? fstr(a) : br(a[0] / a[1])))).join(' e ')}</b></p><button class="btn btn-dark sm" data-a="nx" type="button">Outra conta</button>` : ''}</div>`;
         const nx = $('[data-a="nx"]', fb); if (nx) nx.onclick = next;
       }
     };
@@ -376,7 +376,7 @@ function LabRelogio(el) {
     } else {
       const add = pick([[1, 30], [0, 45], [2, 15], [1, 45]]), tm = h * 60 + m + add[0] * 60 + add[1]; right = fmt(Math.floor(tm / 60), tm % 60);
       const dlab = `${add[0] ? add[0] + ' h ' : ''}${add[1]} min`;
-      q = `O jogo começa na hora do relógio e dura ${dlab}. A que horas acaba?`;
+      q = `${pick(["O filme", "A viagem", "O treino", "A festa", "O jogo"])} começa na hora do relógio e dura ${dlab}. A que horas termina?`;
       const noCarry = `${h + add[0]}h${m + add[1]}`; // erro comum: não transformar 60 min em 1 h
       opts = [right, fmt(Math.floor((tm + 15) / 60), (tm + 15) % 60), fmt(Math.floor((tm - 15) / 60), (tm - 15) % 60), m + add[1] >= 60 ? noCarry : fmt(Math.floor((tm + 60) / 60), (tm + 60) % 60)];
       why = `${fmt(h, m)} + ${dlab} = <b>${right}</b>. Lembre: 60 minutos fazem 1 hora.`; tip = `Comece em ${fmt(h, m)} e some ${dlab}. A cada 60 minutos, vira mais 1 hora.`;
@@ -461,7 +461,7 @@ V.home = (el) => {
     ${blocks.map(b => `<section class="section"><div class="section-h"><h2>${b}</h2></div><div class="trail">${Object.entries(TOPICS).filter(([, t]) => t.block === b).map(([k, t]) => `
       <a href="${R}${t.route}?s=${t.sec}"><span class="ico" style="background:${t.bg}">${t.ico}</span><div><h3>${t.name}</h3><p>${t.sub}</p><div class="bar"><i style="width:${m[k]}%;--c:${t.c}"></i></div></div><span class="go">${EA.icon('chevronRight', 20)}</span></a>`).join('')}</div></section>`).join('')}
     <section class="section"><div class="section-h"><h2>Conquistas</h2></div><div class="badges" tabindex="0" role="region" aria-label="Conquistas">${BADGES.map(b => `<span class="badge ${S.badges[b.id] ? 'on' : ''}">${b.t}</span>`).join('')}</div></section>
-    <p class="muted center" style="margin:18px 0 6px;font-size:13px">Os assuntos vêm da lista oficial de conteúdos da escola. Exemplos e exercícios são do EXPLICA AI, com contas conferidas por programa: não são do livro. Seu progresso fica salvo só neste aparelho.</p>
+    <p class="muted center" style="margin:18px 0 6px;font-size:13px">Os assuntos vêm da lista oficial de conteúdos da recuperação. Exemplos e exercícios são do EXPLICA AI, com contas conferidas por programa: não são do livro. Seu progresso fica salvo só neste aparelho.</p>
   </div>`));
   $('#mtDate', el).onchange = (e) => { S.exam_date = e.target.value || null; EA.save(); $('#mtExam', el).textContent = examLine(S); toast('Data salva neste aparelho'); };
 };
@@ -490,12 +490,15 @@ V.algebra = (el) => {
       <a class="btn btn-dark sm" href="${R}lab?l=bal" style="margin:10px 0">⚖️ Resolver na balança</a><div class="mt-t" data-k="g_eq" data-l="Treino de equações"></div><div class="mt-qz" data-t="eq"></div>`)}
     ${sec('a2', '％ Porcentagem, razão centesimal e fator', SRC_DOC, `<p class="lead"><b>p%</b> = p em cada 100 = razão centesimal <b>p/100</b>.</p>
       <table class="mt-tbl"><thead><tr><th scope="col">%</th><th scope="col">razão centesimal</th><th scope="col">decimal</th></tr></thead><tbody><tr><td>25%</td><td>25/100</td><td>0,25</td></tr><tr><td>7%</td><td>7/100</td><td>0,07</td></tr><tr><td>50%</td><td>50/100</td><td>0,5</td></tr></tbody></table>
-      ${ex('20% de 50', ['20% = 20/100 = 0,20', '0,20 × 50 = 10'])}
+      ${ex('20% de 50', ['Jeito fácil: 10% de 50 = 50 ÷ 10 = 5', '20% é o dobro de 10%: 2 × 5 = 10', 'Ou: 20% = 20/100 → 50 ÷ 100 × 20 = 10'])}
+      <p class="muted" style="font-size:13px">Razão é outro nome para fração. Razão centesimal = fração com 100 embaixo.</p>
       <p class="lead" style="margin-top:10px"><b>Fator multiplicativo:</b> aumento de p% → × (1 + p/100) · desconto de p% → × (1 − p/100)</p>
-      ${ex('Tênis de R$ 200 com 15% de desconto', ['Paga 100% − 15% = 85% → fator 0,85', '200 × 0,85 = R$ 170'])}
+      ${ex('Tênis de R$ 200 com 15% de desconto', ['Paga 100% − 15% = 85% → fator 0,85', '200 × 0,85 = R$ 170', 'Sem vírgula: 10% de 200 = 20; 5% = 10; 15% = 30 → 200 − 30 = R$ 170'])}
+      ${ex('Mochila de R$ 80 com 10% de aumento', ['Paga 100% + 10% = 110% → fator 1,10', '10% de 80 = 8', '80 + 8 = R$ 88'])}
       <div class="mt-t" data-k="g_pct,g_fat" data-l="Treino de porcentagem"></div><div class="mt-qz" data-t="pct"></div>`)}
     ${sec('a3', '💰 Juros simples', SRC_DOC, `<p class="lead"><b>Capital (C)</b> = valor inicial · <b>Juro (J)</b> = o “aluguel” do dinheiro · <b>Montante (M)</b> = C + J</p>
       <p class="mt-big">J = C × i × t &nbsp;·&nbsp; M = C + J</p>
+      <p class="lead"><b>i</b> = taxa (2% vira 2/100) · <b>t</b> = tempo (quantos meses ou anos)</p>
       ${ex('R$ 1.000 a 2% ao mês por 3 meses', ['Taxa ao mês e tempo em meses: unidades combinam ✓', 'J = 1.000 × 2/100 × 3 = R$ 60', 'M = 1.000 + 60 = R$ 1.060'])}
       ${warn('💰', 'JURO ≠ MONTANTE', '<b>Juro</b> é só o que foi acrescentado. <b>Montante</b> é o total: capital + juro.')}
       <div class="callout" style="display:block"><p><b>Atenção:</b> taxa ao <b>mês</b> → tempo em <b>meses</b>. Taxa ao <b>ano</b> → tempo em <b>anos</b>. 1 ano = 12 meses.</p></div>
@@ -509,7 +512,8 @@ V.aritmetica = (el) => {
     ${sec('r1', '🍕 Operações com frações', SRC_DOC, `<table class="mt-tbl"><thead><tr><th scope="col">Operação</th><th scope="col">Como fazer</th></tr></thead><tbody>
       <tr><td>+ e −</td><td style="text-align:left">Deixe os denominadores iguais. Some ou subtraia só os numeradores.</td></tr>
       <tr><td>×</td><td style="text-align:left">Cima × cima, baixo × baixo.</td></tr><tr><td>÷</td><td style="text-align:left">Conserve a 1ª e multiplique pelo inverso da 2ª.</td></tr></tbody></table>
-      ${ex('1/2 + 1/3', ['Denominador comum: 6', '1/2 = 3/6 e 1/3 = 2/6', '3/6 + 2/6 = 5/6'])}
+      ${ex('1/2 + 1/3', ['Tabuada do 2: 2, 4, 6… Tabuada do 3: 3, 6… O primeiro que aparece nas duas é 6', '1/2 = 3/6 e 1/3 = 2/6 (frações equivalentes: valem o mesmo pedaço)', '3/6 + 2/6 = 5/6'])}
+      <p class="muted" style="font-size:13px"><b>Simplificar:</b> divida o de cima e o de baixo pelo mesmo número. 6/4 → ÷ 2 → 3/2.</p>
       ${ex('3/4 ÷ 1/2', ['Inverso de 1/2 é 2/1', '3/4 × 2/1 = 6/4', 'Simplifique: 6/4 = 3/2'])}
       ${warn('🚫', 'NÃO SOME OS DENOMINADORES', '2/7 + 3/7 = <b>5/7</b>, e não 5/14. O de baixo diz o tamanho do pedaço: ele não muda.')}
       <a class="btn btn-dark sm" href="${R}lab?l=piz" style="margin:10px 0">🍕 Ver na pizza</a>
@@ -538,12 +542,13 @@ V.geometria = (el) => {
       <tbody><tr><td colspan="3">múltiplos (maiores)</td><td>base</td><td colspan="3">submúltiplos (menores)</td></tr></tbody></table>
       <p class="muted" style="font-size:13px">Cada casa para a direita: × 10. 1 kg = 1.000 g · 1 g = 1.000 mg.</p>
       ${ex('2.500 g em kg', ['g → kg: três casas para a esquerda (÷ 1.000)', '2.500 ÷ 1.000 = 2,5 kg'])}
+      ${ex('3 kg em g', ['kg → g: três casas para a direita (× 1.000)', '3 × 1.000 = 3.000 g'])}
       <div class="mt-t" data-k="g_mas" data-l="Treino de massa"></div><div class="mt-qz" data-t="massa"></div>`)}
     ${sec('g3', '⏱️ Tempo', SRC_DOC, `<table class="mt-tbl"><tbody><tr><td>1 dia = 24 h</td><td>1 h = 60 min</td><td>1 min = 60 s</td></tr></tbody></table>
       ${warn('⏱️', '1 HORA = 60 MINUTOS, NÃO 100', 'Então 1,5 h = <b>1 h 30 min</b> (e não 1 h 50 min).')}
       <a class="btn btn-dark sm" href="${R}lab?l=rel" style="margin:10px 0">🕒 Treinar no relógio</a>
       ${ex('135 minutos em horas', ['Quantas vezes 60 cabe em 135? 2 vezes (120)', 'Sobram 135 − 120 = 15', '135 min = 2 h 15 min'])}
-      ${xara('Jogo de futebol: 2 tempos de 45 min = 90 min = 1 h 30 min de bola rolando, sem acréscimos.')}
+      ${xara('Um filme de 100 min: 60 min = 1 h, sobram 40 min → 1 h 40 min.')}
       <div class="mt-t" data-k="g_tem" data-l="Treino de tempo"></div><div class="mt-qz" data-t="tempo"></div>`)}
   </div>`));
   mount(el);
@@ -568,7 +573,7 @@ V.simulado = (el) => {
   const pk = [], byT = Object.keys(TOPICS).map(k => shuffle(Q.filter(q => q.t === k)));
   while (pk.length < 16) for (const l of byT) if (l.length && pk.length < 16) pk.push(l.shift());
   el.append(h(`<div>${STYLE}<p class="eyebrow">🎯 Simulado do EXPLICA AI</p><h1 class="screen-title">16 questões, sem pista</h1>
-    <p class="lead">Treino com os três blocos. Não é a prova da escola e a nota daqui não é previsão da nota oficial.</p><div class="quiz"></div></div>`));
+    <p class="lead">Treino com os três blocos. Não é a prova oficial e a nota daqui não é previsão da nota oficial.</p><div class="quiz"></div></div>`));
   EA.Quiz($('.quiz', el), shuffle(pk), { mode: 'exam' });
 };
 
@@ -577,7 +582,7 @@ EA.registerPack({
   id: ID, version: 1, status: 'active',
   owner_profile_ids: ['joao'],
   icon: '🔢', subject: 'Matemática', title: 'Recuperação final', subtitle: 'Missão Camisa 10 · Álgebra · Aritmética · Geometria',
-  education_level: '5º ano do Ensino Fundamental', goal: 'Prova escolar', exam_name: 'Prova de Matemática', exam_date: null,
+  education_level: '5º ano do Ensino Fundamental', goal: 'Prova de recuperação', exam_name: 'Prova de Matemática', exam_date: null,
   color: 'var(--color-brand-primary)', cover: 'img/og.jpg',
   sources: [{ type: 'pdf', name: 'Lista oficial de conteúdos da recuperação final (Matemática)' }, { type: 'notes', name: 'Exemplos e exercícios autorais do EXPLICA AI, contas conferidas por programa' }],
   common_mistakes: Object.values(ERR).map(e => e.n), errors: ERR, mastery: 'firm',
