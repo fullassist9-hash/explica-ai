@@ -126,6 +126,19 @@ const SRC = {
 };
 function srcBadge(src) { const d = SRC[src]; return d ? `<span class="src-b ${d[0]}">${EA.icon(d[1], 14)}${d[2]}</span>` : ''; }
 EA.srcBadge = srcBadge;
+// Perguntas que o tutor não respondeu bem: ficam só neste aparelho (localStorage), sem nome, sem rede.
+EA.tutorMiss = {
+  K: 'explica.tutorMiss.v1',
+  all() { try { return JSON.parse(localStorage.getItem(this.K) || '[]'); } catch (e) { return []; } },
+  add(q, k, pk) {
+    const clean = String(q).replace(/\S+@\S+/g, '[email]').replace(/\d[\d\s().-]{7,}\d/g, '[número]').replace(/\s+/g, ' ').trim().slice(0, 160);
+    if (!clean) return; const a = this.all(); if (a.some(x => x.q === clean && x.pk === pk)) return;
+    a.push({ d: new Date().toISOString().slice(0, 10), pk, k, q: clean }); while (a.length > 100) a.shift();
+    try { localStorage.setItem(this.K, JSON.stringify(a)); } catch (e) { }
+  },
+  text() { return this.all().map(x => `${x.d} | ${x.pk} | ${x.k} | ${x.q}`).join('\n'); },
+  clear() { localStorage.removeItem(this.K); }
+};
 function tutorSheet(prefill) {
   const pack = EA.pack(), prof = EA.profiles.active(), S = EA.state(), ctx = EA.ctx.get();
   EA.Tutor.recent = null;
@@ -162,6 +175,7 @@ function tutorSheet(prefill) {
     if (s.closest('.sheet-wrap')?.classList.contains('min')) fab.classList.add('has-reply');
   }
   function bubbleUser(t) { log.append(h(`<div class="msg me"><div class="bub">${esc(t)}</div></div>`)); }
+  let lastC = null;
   function ask(text, mode) {
     bubbleUser(text); push({ role: 'me', text });
     const th = h('<div class="msg ai" role="status"><div class="bub thinking"><i></i><i></i><i></i><span>Organizando a explicação…</span></div></div>'); log.append(th); th.scrollIntoView({ block: 'end' });
@@ -169,6 +183,12 @@ function tutorSheet(prefill) {
     EA.AI.ask(text, mode).then((r) => {
       if (S && r.mode) { S.modes[r.mode] = (S.modes[r.mode] || 0) + 1; }
       push({ role: 'ai', text: r.text, concept: r.concept, mode: r.mode, speak: r.text });
+      try {
+        const pk = pack ? pack.id : '-';
+        if (!mode && r.src === 'meta' && r.choices && r.choices.length) EA.tutorMiss.add(text, 'sem resposta', pk);
+        else if (!mode && lastC && /\bn[aã]o (entendi|entendo|sei)\b|confus/i.test(text) && (!r.concept || r.concept === lastC)) { const cn = pack && pack.concepts.find(x => x.id === lastC); EA.tutorMiss.add(`${text} (depois de: ${cn ? cn.n : lastC})`, 'não entendi', pk); }
+      } catch (e) { }
+      if (r.concept) lastC = r.concept;
       setTimeout(() => { th.remove(); bubbleAI(r); fx.tap(); }, Math.max(0, wait - (Date.now() - t0)));
     });
   }
@@ -178,6 +198,17 @@ function tutorSheet(prefill) {
   const P = EA.persona(prof);
   const hi = P.band === 'adult' ? `Olá, ${prof.display_name}.` : `Oi, ${prof.display_name}!`;
   bubbleAI({ text: `${hi} ${c ? `Vi que você está em ${c.n}. Pode perguntar, até “por que isso acontece?”.` : pack ? `Pergunte qualquer coisa sobre ${pack.title}.` : 'Abra um caderno ou pergunte o que quiser.'}${weak.length ? ` Dá pra revisar: ${weak.join(' e ')}.` : ''}`, src: 'meta' });
+  const nMiss = EA.tutorMiss.all().length;
+  if (nMiss) {
+    log.append(h(`<div class="tu-miss"><button type="button" class="btn sm" id="tuMissX">Perguntas para melhorar o tutor: ${nMiss} · Exportar</button></div>`));
+    $('#tuMissX', s).onclick = () => {
+      const txt = 'EXPLICA AI — perguntas que o tutor não respondeu bem\n(data | caderno | tipo | pergunta)\n' + EA.tutorMiss.text() + '\n';
+      let copied = false;
+      try { if (navigator.clipboard) { navigator.clipboard.writeText(txt).catch(() => { }); copied = true; } } catch (e) { }
+      try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); a.download = 'explica-perguntas-' + new Date().toISOString().slice(0, 10) + '.txt'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); } catch (e) { }
+      EA.toast('Lista salva no aparelho' + (copied ? ' e copiada' : '') + '.');
+    };
+  }
   $$('.tu-chips button', s).forEach(b => b.onclick = () => b.dataset.speak ? ask('Fala isso para mim') : ask(b.textContent.trim(), b.dataset.m));
   $('#tuForm', s).onsubmit = (e) => { e.preventDefault(); const i = $('#tuInput', s); const v = i.value.trim(); if (!v) return; i.value = ''; ask(v); };
   const wrapEl = s.closest('.sheet-wrap');
