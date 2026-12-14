@@ -347,3 +347,11 @@ img{height:auto}
 @media (prefers-reduced-motion:reduce){.daily-card,.lab-stage *{transition:none!important;animation:none!important}}
 /* barra do topo em telas estreitas: com o progresso de 2 dígitos ela passava 3 a 9 px da largura (medido a 375 px) */
 @media (max-width:390px){.topbar-right{gap:6px}.brand{letter-spacing:.02em}.prof-btn{padding-right:10px}}
+
+/* tutor afiado: passo a passo, alerta e escolhas */
+.tu-steps{margin:8px 0 4px;padding-left:22px;display:grid;gap:4px;font-size:15px;line-height:1.45}
+.tu-al{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 10px;border-radius:var(--radius-md,12px);background:var(--color-feedback-warning-bg,#FFF4DB);color:var(--color-text-primary);font-size:14.5px}
+.tu-al svg{flex:none;margin-top:2px}
+.tu-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tu-opts button{min-height:44px;padding:8px 14px;border-radius:var(--radius-pill,999px);background:var(--color-background-surface,#fff);box-shadow:var(--elevation-1);font:var(--type-ui);font-size:14px;color:var(--color-brand-primary);text-align:left}
+.tu-opts button:focus-visible{outline:3px solid var(--color-focus,#2B5BD7);outline-offset:2px}

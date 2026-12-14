@@ -141,15 +141,21 @@ function tutorSheet(prefill) {
   function bubbleAI(r) {
     const b = h(`<div class="msg ai"><div class="bub">
       ${r.warn ? `<p class="fix">${EA.icon('alert', 16)} Não confunda</p>` : ''}<p>${esc(r.text)}</p>
+      ${r.steps && r.steps.length ? `<ol class="tu-steps">${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+      ${r.al ? `<p class="tu-al">${EA.icon('alert', 16)}<span><b>Não confunda:</b> ${esc(r.al)}</span></p>` : ''}
+      ${r.speakEn ? `<button class="say sm" data-say-en="${esc(r.speakEn)}">${EA.icon('soundOn', 16)} Ouvir em inglês</button>` : ''}
       ${r.weak ? `<p class="weak">${EA.icon('review', 16)}<span>${esc(r.weak)}</span></p>` : ''}
       ${r.vis && r.vis.img ? `<img src="${r.vis.img}" width="960" height="600" alt="${esc(r.vis.label || '')}" loading="lazy" decoding="async">` : ''}
       ${r.link ? `<a class="go-screen" href="${esc(r.link.href)}">${esc(r.link.label)} ${EA.icon('chevronRight', 16)}</a>` : ''}
       ${r.vis && r.vis.route && pack ? `<a class="go-screen" href="#/c/${pack.id}/${r.vis.route}">${esc(r.vis.label || 'Abrir tela')} ${EA.icon('chevronRight', 16)}</a>` : ''}
       ${r.quiz ? '<div class="tu-quiz"></div>' : ''}
       <div class="meta">${srcBadge(r.src)}${r.src !== 'meta' || r.speakNow ? `<button class="say sm" data-say="${esc(r.speakNow || r.text)}">${EA.icon('soundOn', 16)} Ouvir resposta</button>` : ''}</div>
-      ${r.close && !r.quiz ? `<p class="close">${esc(r.close)}</p>` : ''}</div></div>`);
+      ${r.close && !r.quiz ? `<p class="close">${esc(r.close)}</p>` : ''}
+      ${r.choices && r.choices.length && !r.quiz ? `<div class="tu-opts" role="group" aria-label="Escolha uma opção">${r.choices.map(o => `<button type="button" data-ask="${esc(o.ask || o.l)}"${o.m ? ` data-m="${esc(o.m)}"` : ''}>${esc(o.l)}</button>`).join('')}</div>` : ''}</div></div>`);
     log.append(b);
     if (r.quiz) EA.Quiz($('.tu-quiz', b), r.quiz, { label: 'EXPLICA AI testa' });
+    $$('.tu-opts button', b).forEach(x => x.onclick = (e) => { e.preventDefault(); e.stopPropagation(); fx.tap(); ask(x.dataset.ask, x.dataset.m || undefined); });
+    $$('[data-say-en]', b).forEach(x => x.onclick = (e) => { e.stopPropagation(); say(x.dataset.sayEn, null, 'en-US'); });
     $$('.go-screen', b).forEach(a => a.onclick = () => closeSheet());
     if (r.speakNow) say(r.speakNow);
     b.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });

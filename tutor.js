@@ -84,6 +84,104 @@ function compose(c, mode, P) {
   }
 }
 
+/* ---------- Tutor afiado (cadernos com pack.tutorKB): typos, pontuação por conceito, contas, dicionário, escolhas ---------- */
+const TYPO = [[/\bn\b(?= (entendi|entendo|sei|consegui))/g, 'nao'], [/\b(naum|nn)\b/g, 'nao'], [/\b(entedi|intendi|entendir|entendii|entendo nada)\b/g, 'entendi'],
+  [/\b(exenplo|ezemplo|exemplu|exenplu|exemplos)\b/g, 'exemplo'], [/\b(pq|pk|porq|porqe|purque|porque)\b/g, 'por que'], [/\b(oq|oque|quq)\b/g, 'o que'], [/\bvc\b/g, 'voce'],
+  [/\bq\b/g, 'que'], [/\b(explika|esplica|isplica|explca|expica)\b/g, 'explica'], [/\b(tbm|tb)\b/g, 'tambem'], [/\b(mim testa|me testa|testa eu)\b/g, 'me teste'], [/\b(cmo|comu)\b/g, 'como']];
+const fixTypos = (t) => TYPO.reduce((s, [re, r]) => s.replace(re, r), t);
+const SPECIAL = new Set(['mediaEmotion', 'aboutMe', 'nav', 'private', 'noFootball', 'reviewWrong', 'meta', 'whoami']);
+const SH_HOW = /\b(como (e que |que )?(eu )?(faz|faco|fazer|resolve|resolvo|resolver|calcula|calculo|calcular|usa|uso|usar|monta|monto|se faz|se usa|se calcula|funciona|acho|achar|descobre|descobrir|transforma|transformo|converte|converto|responde|respondo)|passo a passo|me ensina|ensina)\b/;
+const SH_DEF = /\b(o que e|o que sao|que e isso|o que significa|significa|significado|quer dizer|definicao|o que quer dizer)\b/;
+const SH_VOC = /\b(significa|traduz|traducao|traduzir|em ingles|em portugues|como (se )?(diz|fala|escreve)|que palavra|o que e|o que quer dizer)\b/;
+const SH_ORDER = ['test', 'harder', 'easier', 'other', 'example', 'compare', 'summary', 'why'];
+function sharpIntent(t) {
+  for (const [k, re] of INTENTS) if (SPECIAL.has(k) && re.test(t)) return k;
+  if (/\bcomo (se )?(diz|fala|escreve)\b/.test(t)) return 'def';
+  for (const k of SH_ORDER) { const e = INTENTS.find(x => x[0] === k); if (e && e[1].test(t)) return k; }
+  if (SH_HOW.test(t)) return 'how';
+  if (SH_DEF.test(t)) return 'def';
+  for (const k of ['exer', 'visual']) { const e = INTENTS.find(x => x[0] === k); if (e && e[1].test(t)) return k; }
+  const sp = INTENTS.find(x => x[0] === 'speak'); if (sp && sp[1].test(t) && contentToks(t).length === 0) return 'speak';
+  return null;
+}
+const STOP = new Set('o a os as um uma uns umas de do da dos das e que eu voce me te se em no na nos nas pra pro para por com qual quais isso isto esse essa entao tipo sobre tem ter faz fazer fala falar explica explicar explique quero queria sei saber ta to tou mim meu minha como porque quando onde ou mais muito the of and it eh ai la ja nao sim oi ola por favor ajuda ajude duvida tenho tava estou esta'.split(' '));
+const IW = new Set('entendi entendo exemplo outro outra jeito forma maneira resolve resolver calcula calcular faco significa teste testa quiz facil simples dificil novo assim manda mostra mostrar resume resumo diferenca ensina passo usar uso usa funciona porque por que diz escreve palavra pergunta perguntas exercicio exercicios treino treinar consigo consegui nada coisa materia ingles portugues matematica'.split(' '));
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (cur[j] < low) low = cur[j]; }
+    if (low > max) return max + 1; prev = cur; }
+  return prev[b.length];
+}
+function termsOf(c) {
+  if (c._terms) return c._terms;
+  return (c._terms = [c.n, ...(c.a || []), ...(c.q || [])].map(x => norm(x)).filter(Boolean));
+}
+function scoreAll(pack, t) {
+  const T = ' ' + t + ' ', toks = t.split(' ').filter(w => w && !STOP.has(w));
+  const out = [];
+  for (const c of pack.concepts) {
+    let best = 0, hits = 0;
+    for (const tt of termsOf(c)) {
+      let sc = 0;
+      if (tt.includes(' ')) { if (T.includes(' ' + tt + ' ')) sc = 2 + tt.split(' ').length; }
+      else if (!STOP.has(tt)) for (const w of toks) {
+        let s = 0;
+        if (w === tt) s = 3;
+        else if (tt.length >= 4 && w.length >= 4 && lev(w, tt, tt.length >= 7 ? 2 : 1) <= (tt.length >= 7 ? 2 : 1)) s = 2;
+        else if (tt.length >= 6 && w.length >= 6 && (w.startsWith(tt.slice(0, 6)) || tt.startsWith(w.slice(0, 6)))) s = 1.2;
+        if (s > sc) sc = s;
+      }
+      if (sc) { hits++; if (sc > best) best = sc; }
+    }
+    if (best) out.push({ c, s: best + 0.25 * (hits - 1) });
+  }
+  return out.sort((a, b) => b.s - a.s);
+}
+const contentToks = (t) => t.split(' ').filter(w => w.length > 2 && !STOP.has(w) && !IW.has(w));
+function vocabHit(pack, t) {
+  if (!pack.vocab) return null;
+  const T = ' ' + t + ' '; let best = null;
+  for (const v of pack.vocab) for (const [w, lang] of [[norm(v.en), 'en'], [norm(String(v.pt).split('/')[0].split('(')[0]), 'pt']]) {
+    if (w && T.includes(' ' + w + ' ') && (!best || w.length > best.w.length)) best = { v, w, lang };
+  }
+  return best;
+}
+const CHO = (c) => [{ l: 'Me teste', m: 'test' }, { l: 'Explica de outro jeito', m: 'other' }, { l: 'Me dá um exemplo', m: 'example' }];
+function sharpNotFound(pack, t, sc, ctx) {
+  const off = OFFLINE_KIND.find(([, re]) => re.test(t));
+  let cands = (sc || []).filter(x => x.s > 0).slice(0, 3).map(x => x.c);
+  if (cands.length < 3) {
+    const extra = [ctx.screen.concept, ...ctx.recent_weak_points].map(id => byId(pack, id)).filter(Boolean);
+    const perTopic = []; const seen = new Set(); for (const c of pack.concepts) if (!seen.has(c.t)) { seen.add(c.t); perTopic.push(c); }
+    for (const c of [...extra, ...perTopic]) { if (cands.length >= 5) break; if (!cands.includes(c)) cands.push(c); }
+  }
+  const head = off ? OFFLINE_TEXT[off[0]].split('.')[0] + '. ' : 'Hmm, não tenho certeza do que você quis perguntar. ';
+  return { text: head + 'É sobre algum destes? Toque para eu explicar.' + (pack.tutorHint ? ' ' + pack.tutorHint : ''), src: 'meta', choices: cands.map(c => ({ l: c.n, ask: c.n })) };
+}
+function sharpCompose(c, mode, P, hist) {
+  const used = hist.filter(m => m.role === 'ai' && m.concept === c.id).map(m => m.mode);
+  const b = P.band, base = b === 'kid' ? lv(c.s, b) : (lv(c.d, b) || lv(c.s, b));
+  let text, m = mode;
+  const order = ['easier', 'other', 'example', 'summary'];
+  const pickNew = (pref) => { for (const k of [pref, ...order]) if (!used.includes(k)) return k; return pref; };
+  if (mode === 'easier' || mode === 'other') m = pickNew(mode === 'easier' ? 'easier' : 'other');
+  if (mode === 'example' && used.includes('example')) m = 'other';
+  switch (m) {
+    case 'how': text = `${lv(c.s, b)} Exemplo: ${lv(c.ex, b) || ''}`; break;
+    case 'easier': text = lv(c.an, b) || base; break;
+    case 'other': text = lv(c.ana, b) || lv(c.an, b) || base; break;
+    case 'example': text = lv(c.ex, b) || base; break;
+    case 'why': text = lv(c.why, b) || base; break;
+    case 'compare': text = lv(c.cmp, b) || lv(c.al, b) || base; break;
+    case 'summary': text = lv(c.sum, b) || sentences(base, 1); break;
+    case 'visual': text = lv(c.sum, b) || base; break;
+    default: m = 'def'; text = base;
+  }
+  return { text, mode: m };
+}
+
 EA.Tutor = {
   provider: 'local-rules-v1',
   context() {
@@ -99,10 +197,11 @@ EA.Tutor = {
   },
   answer(input, forcedMode) {
     const ctx = this.context(), P = ctx.persona, pack = EA.pack(), S = EA.state();
-    const t = norm(input);
+    const sharp = !!(pack && pack.tutorKB);
+    const t = sharp ? fixTypos(norm(input)) : norm(input);
     const hist = S ? S.tutor : [];
     const last = [...hist].reverse().find(m => m.role === 'ai' && m.concept);
-    let intent = forcedMode || (INTENTS.find(([, re]) => re.test(t)) || [null])[0];
+    let intent = forcedMode || (sharp ? sharpIntent(t) : (INTENTS.find(([, re]) => re.test(t)) || [null])[0]);
 
     if (intent === 'mediaEmotion') return { text: 'Eu não consigo saber como alguém estava se sentindo olhando um vídeo ou uma foto. Se quiser, me conta você como foi aquele dia.', src: 'meta' };
     if (intent === 'aboutMe') return { text: OFFLINE_TEXT.personal, src: 'offline' };
@@ -132,8 +231,27 @@ EA.Tutor = {
       return { text: lastAi ? 'Ouvindo a última explicação.' : 'Ainda não expliquei nada. Pergunte algo primeiro.', src: 'meta', speakNow: lastAi && lastAi.speak };
     }
 
+    // caderno afiado: conta com passo a passo e dicionário antes de procurar conceito
+    let sc = null, alt = null;
+    if (sharp && !forcedMode) {
+      if (pack.solve && /\d/.test(input)) { const r = pack.solve(input); if (r) { if (r.concept) this.recent = r.concept;
+        return { text: r.text, steps: r.steps, src: 'extra', concept: r.concept || undefined, mode: 'solve', choices: r.concept ? [{ l: 'Explica a regra', ask: (byId(pack, r.concept) || {}).n || 'Explica' }, { l: 'Me teste', m: 'test' }] : null }; } }
+      if ((pack.tutorNeg || []).some(re => re.test(t))) return sharpNotFound(pack, t, null, ctx);
+      sc = scoreAll(pack, t);
+      const top = sc[0];
+      const off = OFFLINE_KIND.some(([, re]) => re.test(t));
+      if (off && (!top || top.s < 3.5)) return sharpNotFound(pack, t, null, ctx);
+      const vh = vocabHit(pack, t);
+      const strongV = /\b(significa|traduz|traducao|traduzir|como (se )?(diz|fala|escreve)|o que e|o que quer dizer|que palavra)\b/.test(t);
+      const vOk = vh && (strongV || !top || top.s < 2 || top.c.id === vh.v.c || (/\bem (ingles|portugues)\b/.test(t) && top.s < 4) || (contentToks(t).length <= 1 && top.s < 4));
+      if (vOk && (vh.lang === 'en' || /\bcomo (se )?(diz|fala|escreve)\b/.test(t) || (/\bingles\b/.test(t) && contentToks(t).length <= 2))) {
+        const vc = byId(pack, vh.v.c); if (vc) this.recent = vc.id;
+        return { text: `${vh.v.en} = ${vh.v.pt}.${vh.v.note ? ' Atenção: ' + vh.v.note + '.' : ''}${vc && !norm(lv(vc.s, P.band)).includes(norm(vh.v.en) + ' ') ? ' ' + sentences(lv(vc.s, P.band), 2) : ''}`, src: 'extra', concept: vc ? vc.id : undefined, mode: 'vocab', speakEn: vh.v.en, choices: vc ? CHO(vc) : null };
+      }
+    }
     // resolve o conceito: texto → pronome/intenção → tela → última conversa
-    let c = findConcept(pack, input);
+    let c = sharp ? null : findConcept(pack, input);
+    if (sharp && !forcedMode) { sc = sc || scoreAll(pack, t); if (sc[0] && sc[0].s >= 2) { c = sc[0].c; if (sc[1] && sc[1].s >= sc[0].s - 0.5) alt = sc[1].c; } }
     const recent = this.recent && byId(pack, this.recent);
     if (intent === 'reviewWrong') {
       const wq = S ? pack.questions.filter(q => S.wrong[q.id]).sort((a, b) => S.wrong[a.id] - S.wrong[b.id]) : [];
@@ -141,8 +259,9 @@ EA.Tutor = {
       this.recent = wq[0].c || this.recent;
       return { text: `Separei ${Math.min(wq.length, 6)} ${wq.length > 1 ? 'questões que você errou' : 'questão que você errou'}. Vamos refazer.`, src: 'material', concept: wq[0].c, quiz: wq.slice(0, 6) };
     }
-    if (!c && (PRONOUN.test(t) || intent)) c = recent || byId(pack, ctx.screen.concept) || (last && byId(pack, last.concept)) || (pack.focus && byId(pack, pack.focus));
-    if (!c) return offlineAnswer(t, pack);
+    const ctxOk = !sharp || forcedMode || PRONOUN.test(t) || contentToks(t).length === 0;
+    if (!c && (PRONOUN.test(t) || intent) && ctxOk) c = recent || byId(pack, ctx.screen.concept) || (last && byId(pack, last.concept)) || (pack.focus && byId(pack, pack.focus));
+    if (!c) return sharp ? sharpNotFound(pack, t, sc, ctx) : offlineAnswer(t, pack);
 
     if (intent === 'test' || intent === 'exer' || intent === 'harder') {
       const qs = pack.questions.filter(q => q.c === c.id || (c.rel || []).includes(q.c));
@@ -161,6 +280,16 @@ EA.Tutor = {
       if (mis) { this.recent = c.id; } if (mis) return { text: styleText(lv(mis.r, P.band), { ...P, maxSentences: 4 }), src: 'material', concept: c.id, mode: 'fix', warn: true };
     }
 
+    if (sharp) {
+      this.recent = c.id;
+      const o = sharpCompose(c, intent && !['exer', 'speak'].includes(intent) ? intent : 'def', P, hist);
+      let text = o.text.replace(/\s{2,}/g, ' ').trim(); if (!P.emoji) text = text.replace(EMO, '').trim();
+      if ((intent === 'easier' || intent === 'other') && P.dont) text = P.dont + ' ' + text;
+      const al = ['def', 'how', 'example', 'easier'].includes(o.mode) && c.al ? lv(c.al, P.band) : '';
+      const weak = ctx.recent_weak_points.includes(c.id) && c.weakTip ? lv(c.weakTip, P.band) : '';
+      const choices = CHO(c); if (alt && alt.id !== c.id) choices.push({ l: 'Era sobre ' + alt.n + '?', ask: alt.n });
+      return { text, src: 'extra', concept: c.id, mode: o.mode, vis: c.vis, al, weak, close: c.close || P.close, choices };
+    }
     let mode = intent || 'def';
     if (intent === 'easier' || intent === 'other') {
       const used = hist.filter(m => m.role === 'ai' && m.concept === c.id).map(m => m.mode);
